@@ -3,82 +3,85 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DeepLabCut 2.3 训练完整指南</title>
+<title>DeepLabCut 2.3 完整训练指南 — Windows/Mac/Linux</title>
 <style>
   :root {
-    --bg: #fafbfc; --card-bg: #fff; --text: #1a1a2e; --muted: #555;
+    --bg: #fafbfc; --card: #fff; --text: #1a1a2e; --muted: #555;
     --border: #e1e4e8; --accent: #6c5ce7; --accent-bg: #f0edff;
-    --code-bg: #1e1e2e; --green: #00c853; --orange: #ff9100;
-    --step-complete: #e8f5e9; --step-active: #e3f2fd;
+    --code-bg: #1e1e2e; --win: #0078d4; --mac: #333; --linux: #f5a623;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: var(--bg); color: var(--text); line-height: 1.7; font-size: 15px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.75; font-size: 15px;
   }
 
-  /* --- Hero --- */
+  /* Hero */
   .hero {
-    background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
-    color: #fff; text-align: center; padding: 72px 20px 56px;
+    background: linear-gradient(135deg, #2d1b69 0%, #6c5ce7 50%, #a29bfe 100%);
+    color: #fff; text-align: center; padding: 60px 20px 44px;
   }
-  .hero h1 { font-size: 2.2rem; font-weight: 700; letter-spacing: -0.03em; }
-  .hero p { font-size: 1.05rem; opacity: 0.9; margin-top: 8px; max-width: 600px; margin-left: auto; margin-right: auto; }
-  .hero .badge {
-    display: inline-block; margin-top: 16px; padding: 4px 16px;
-    background: rgba(255,255,255,0.2); border-radius: 20px;
-    font-size: 0.82rem; letter-spacing: 0.03em;
+  .hero h1 { font-size: 2.1rem; font-weight: 700; letter-spacing: -0.02em; }
+  .hero p { font-size: 1rem; opacity: 0.9; margin-top: 8px; }
+  .hero .badges { margin-top: 16px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 14px; border-radius: 20px; font-size: 0.78rem;
+    font-weight: 600; letter-spacing: 0.02em;
   }
+  .badge-win { background: rgba(0,120,212,0.5); border: 1px solid rgba(255,255,255,0.2); }
+  .badge-mac { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2); }
+  .badge-linux { background: rgba(245,166,35,0.4); border: 1px solid rgba(255,255,255,0.2); }
 
-  /* --- Tabs --- */
+  /* Tabs */
   .tabs-wrap { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
-  .tabs { max-width: 900px; margin: 0 auto; display: flex; gap: 0; overflow-x: auto; }
+  .tabs { max-width: 960px; margin: 0 auto; display: flex; gap: 0; overflow-x: auto; }
   .tab {
     padding: 14px 22px; cursor: pointer; border: none; background: none;
-    font-size: 0.9rem; font-weight: 500; color: var(--muted);
-    border-bottom: 3px solid transparent; white-space: nowrap;
-    transition: all 0.15s;
+    font-size: 0.88rem; font-weight: 500; color: var(--muted);
+    border-bottom: 3px solid transparent; white-space: nowrap; transition: all 0.15s;
   }
   .tab:hover { color: var(--accent); }
   .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
 
-  /* --- Content --- */
   .content { display: none; }
   .content.active { display: block; }
-  .main { max-width: 900px; margin: 0 auto; padding: 40px 20px 80px; }
+  .main { max-width: 960px; margin: 0 auto; padding: 40px 20px 80px; }
 
-  /* --- Step --- */
+  /* Step */
   .step {
-    margin-bottom: 48px; background: var(--card-bg);
-    border: 1px solid var(--border); border-radius: 12px;
-    overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    margin-bottom: 56px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
   }
   .step-head {
     display: flex; align-items: center; gap: 14px;
-    padding: 20px 24px; background: #f8f9fa;
-    border-bottom: 1px solid var(--border);
+    padding: 20px 24px; background: #f8f9fa; border-bottom: 1px solid var(--border);
   }
   .step-num {
-    width: 40px; height: 40px; flex-shrink: 0;
+    width: 42px; height: 42px; flex-shrink: 0;
     background: var(--accent); color: #fff; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    font-weight: 700; font-size: 1rem;
+    font-weight: 700; font-size: 1.05rem;
   }
-  .step-head h3 { font-size: 1.08rem; font-weight: 600; flex: 1; }
+  .step-head h3 { font-size: 1.1rem; font-weight: 600; flex: 1; }
   .step-tag {
-    font-size: 0.7rem; font-weight: 600; padding: 3px 10px;
-    border-radius: 12px; text-transform: uppercase; letter-spacing: 0.04em;
+    font-size: 0.68rem; font-weight: 700; padding: 3px 10px; border-radius: 12px;
+    text-transform: uppercase; letter-spacing: 0.04em;
   }
   .tag-gui { background: #e8f5e9; color: #2e7d32; }
   .tag-cli { background: #fff3e0; color: #e65100; }
-  .tag-both { background: #e3f2fd; color: #1565c0; }
+  .tag-win { background: #e3f2fd; color: #0078d4; }
+  .tag-mac { background: #f5f5f5; color: #333; }
+  .tag-edit { background: #fce4ec; color: #c62828; }
 
   .step-body { padding: 24px; }
-  .step-body > p { color: var(--muted); margin-bottom: 16px; font-size: 0.92rem; }
+  .step-body > p { margin-bottom: 16px; font-size: 0.93rem; }
+  .step-body > p strong { color: var(--text); }
 
   /* Screenshot */
   .screenshot {
-    margin: 16px 0; border: 1px solid #333; border-radius: 8px; overflow: hidden;
+    margin: 18px 0; border: 1px solid #444; border-radius: 8px; overflow: hidden;
   }
   .screenshot img { width: 100%; display: block; }
   .ss-bar {
@@ -87,53 +90,78 @@
   }
   .ss-dot { width: 10px; height: 10px; border-radius: 50%; }
   .ss-dot.r { background: #ff5f56; } .ss-dot.y { background: #ffbd2e; } .ss-dot.g { background: #27c93f; }
-  .ss-bar span { color: #aaa; font-size: 0.72rem; flex: 1; }
+  .ss-bar .ss-title { color: #bbb; font-size: 0.72rem; flex: 1; }
+
+  /* OS tabs */
+  .os-tabs { display: flex; gap: 4px; margin: 16px 0; flex-wrap: wrap; }
+  .os-tab {
+    padding: 8px 18px; cursor: pointer; border: 1px solid var(--border);
+    background: #fff; font-size: 0.82rem; font-weight: 500; border-radius: 6px;
+    transition: all 0.15s;
+  }
+  .os-tab:hover { border-color: var(--accent); }
+  .os-tab.active { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+  .os-content { display: none; }
+  .os-content.active { display: block; }
 
   /* Terminal */
   .terminal {
     background: var(--code-bg); color: #cdd6f4; padding: 18px 20px;
-    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
-    font-size: 0.78rem; line-height: 1.6; border-radius: 8px;
+    font-family: 'Cascadia Code', 'Fira Code', 'SF Mono', 'Consolas', monospace;
+    font-size: 0.77rem; line-height: 1.6; border-radius: 8px;
     overflow-x: auto; margin: 16px 0; white-space: pre-wrap;
   }
   .terminal .g { color: #a6e3a1; } .terminal .c { color: #89b4fa; }
   .terminal .y { color: #f9e2af; } .terminal .o { color: #fab387; }
   .terminal .d { color: #6c7086; } .terminal .w { color: #cdd6f4; }
-  .terminal .m { color: #cba6f7; }
+  .terminal .m { color: #cba6f7; } .terminal .r { color: #f38ba8; }
 
-  /* Info boxes */
-  .info { padding: 14px 18px; border-radius: 8px; margin: 12px 0; font-size: 0.88rem; }
+  /* YAML */
+  .yaml-block {
+    background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 8px;
+    padding: 16px 20px; margin: 16px 0; font-family: 'Cascadia Code', 'Fira Code', 'SF Mono', monospace;
+    font-size: 0.76rem; line-height: 1.55; overflow-x: auto; white-space: pre;
+  }
+  .yaml-block .k { color: #0550ae; } .yaml-block .v { color: #0a3069; }
+  .yaml-block .cm { color: #6e7781; } .yaml-block .hl { background: #fff3cd; }
+
+  /* Info */
+  .info { padding: 14px 18px; border-radius: 8px; margin: 12px 0; font-size: 0.87rem; }
   .info-tip { background: #e8f5e9; border-left: 3px solid #4caf50; color: #2e7d32; }
   .info-warn { background: #fff3e0; border-left: 3px solid #ff9800; color: #e65100; }
   .info-note { background: #e3f2fd; border-left: 3px solid #2196f3; color: #1565c0; }
-  .info code { background: rgba(0,0,0,0.08); padding: 1px 6px; border-radius: 3px; font-size: 0.85em; }
+  .info-edit { background: #fce4ec; border-left: 3px solid #e91e63; color: #880e4f; }
+  .info code { background: rgba(0,0,0,0.08); padding: 1px 6px; border-radius: 3px; }
+  .info strong { color: inherit; }
 
-  /* Two columns */
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.87rem; }
+  th { background: #f8f9fa; border-bottom: 2px solid var(--border); padding: 10px 14px; text-align: left; font-weight: 600; }
+  td { border-bottom: 1px solid var(--border); padding: 10px 14px; }
+  tr:hover { background: #fafbfc; }
+
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
   @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
 
-  /* Keybinding */
   kbd {
     background: #f1f3f5; border: 1px solid #ced4da; border-radius: 4px;
-    padding: 1px 7px; font-size: 0.82em; font-family: inherit;
-    box-shadow: 0 1px 0 rgba(0,0,0,0.08);
+    padding: 1px 7px; font-size: 0.82em; box-shadow: 0 1px 0 rgba(0,0,0,0.08);
   }
+  .highlight { background: #fff3cd; padding: 1px 5px; border-radius: 3px; font-weight: 600; }
 
   .footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 40px 20px; border-top: 1px solid var(--border); }
-
-  /* Comparison table */
-  .tbl { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.88rem; }
-  .tbl th { background: #f8f9fa; border-bottom: 2px solid var(--border); padding: 10px 14px; text-align: left; font-weight: 600; }
-  .tbl td { border-bottom: 1px solid var(--border); padding: 10px 14px; }
-  .tbl tr:hover { background: #fafbfc; }
+  .footer a { color: var(--accent); }
 </style>
 </head>
 <body>
 
 <div class="hero">
-  <h1>🐭 DeepLabCut 2.3 训练完整指南</h1>
-  <p>基于官方文档 & DeepWiki · 从零到追踪 · 十步详解</p>
-  <div class="badge">v2.3.11 · napari GUI · ResNet / PyTorch</div>
+  <h1>🐭 DeepLabCut 2.3 完整训练指南</h1>
+  <p>基于官方文档 + DeepWiki · 超详细步骤 · 含 config.yaml 参数调优</p>
+  <div class="badges">
+    <span class="badge badge-win">🪟 Windows 11</span>
+    <span class="badge badge-mac">🍎 macOS</span>
+    <span class="badge badge-linux">🐧 Ubuntu</span>
+  </div>
 </div>
 
 <div class="tabs-wrap">
@@ -144,312 +172,530 @@
   </div>
 </div>
 
-<!-- ==================== 中文 ==================== -->
+<!-- ===== 中文 ===== -->
 <div class="content active" id="zh">
 <div class="main">
 
-<!-- Step 1 -->
+<!-- Step 0: OS Setup -->
 <div class="step">
-  <div class="step-head">
-    <div class="step-num">1</div>
-    <h3>安装 DeepLabCut</h3>
-    <span class="step-tag tag-cli">CLI</span>
-  </div>
+  <div class="step-head"><div class="step-num">0</div><h3>环境准备（操作系统）</h3><span class="step-tag tag-cli">CLI</span></div>
   <div class="step-body">
-    <p>在虚拟环境（<code>conda</code> 或 <code>venv</code>）中安装。推荐 Python 3.10 + TensorFlow 2.12。</p>
-    <div class="terminal"><span class="d"># 创建 conda 环境</span>
-<span class="g">$</span> conda create -n dlc python=3.10 -y
-<span class="g">$</span> conda activate dlc
+    <p>DeepLabCut 支持 <strong>Windows / macOS / Ubuntu</strong>。以下分别说明。</p>
 
-<span class="d"># 安装 DeepLabCut (TensorFlow 引擎)</span>
-<span class="g">$</span> pip install "deeplabcut[tf]"
+    <div class="os-tabs">
+      <button class="os-tab active" onclick="switchOS(event,'os-zh-0','win')">🪟 Windows 11</button>
+      <button class="os-tab" onclick="switchOS(event,'os-zh-0','mac')">🍎 macOS</button>
+      <button class="os-tab" onclick="switchOS(event,'os-zh-0','linux')">🐧 Ubuntu</button>
+    </div>
 
-<span class="d"># 验证安装</span>
+    <div class="os-content active" data-os="win">
+      <table>
+        <tr><th style="width:180px">步骤</th><th>操作</th></tr>
+        <tr><td>① 安装 Anaconda</td><td>下载 <a href="https://www.anaconda.com/download/">Anaconda for Windows</a>，右键 <strong>"以管理员身份运行"</strong> 安装</td></tr>
+        <tr><td>② 安装 Git</td><td>下载 <a href="https://gitforwindows.org/">Git for Windows</a>，默认选项安装</td></tr>
+        <tr><td>③ GPU 驱动 (可选)</td><td>NVIDIA 官网下载 <a href="https://www.nvidia.com/download/">CUDA 11.8 + cuDNN 8</a></td></tr>
+        <tr><td>④ 打开终端</td><td>右键 → <strong>"以管理员身份运行"</strong> → <code>Anaconda Prompt</code> 或 <code>Terminal</code></td></tr>
+      </table>
+      <div class="info info-warn">⚠️ Windows 用户注意：TensorFlow 最高支持到 2.10 (Windows)。推荐用 <strong>WSL2</strong> 或 <strong>PyTorch 引擎</strong> 获得更好体验。</div>
+    </div>
+
+    <div class="os-content" data-os="mac">
+      <table>
+        <tr><th style="width:180px">步骤</th><th>操作</th></tr>
+        <tr><td>① 安装 Miniconda</td><td><code>wget https://repo.anaconda.com/miniconda/Miniconda3-latest-MacOSX-arm64.sh -O ~/miniconda.sh</code><br><code>bash ~/miniconda.sh -b -p $HOME/miniconda</code><br><code>source ~/miniconda/bin/activate && conda init zsh</code></td></tr>
+        <tr><td>② Apple M-chip GPU</td><td>自动支持！MPS backend 默认启用。</td></tr>
+      </table>
+    </div>
+
+    <div class="os-content" data-os="linux">
+      <table>
+        <tr><th style="width:180px">步骤</th><th>操作</th></tr>
+        <tr><td>① 安装 Anaconda</td><td><code>wget https://repo.anaconda.com/archive/Anaconda3-latest-Linux-x86_64.sh</code><br><code>bash Anaconda3-latest-Linux-x86_64.sh</code></td></tr>
+        <tr><td>② GPU 驱动 + CUDA</td><td><code>sudo apt install nvidia-driver-535</code><br>CUDA 11.8 + cuDNN 8</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Step 1: Install -->
+<div class="step">
+  <div class="step-head"><div class="step-num">1</div><h3>安装 DeepLabCut 2.3.11</h3><span class="step-tag tag-cli">CLI</span></div>
+  <div class="step-body">
+    <p>推荐使用 <strong>conda 虚拟环境</strong>。以下为最常见方案。</p>
+
+    <div class="os-tabs">
+      <button class="os-tab active" onclick="switchOS(event,'os-zh-1','win')">🪟 Windows</button>
+      <button class="os-tab" onclick="switchOS(event,'os-zh-1','mac')">🍎 macOS</button>
+      <button class="os-tab" onclick="switchOS(event,'os-zh-1','linux')">🐧 Ubuntu (GPU)</button>
+    </div>
+
+    <div class="os-content active" data-os="win">
+      <div class="terminal"><span class="d">:: Windows — Anaconda Prompt (管理员)</span>
+<span class="g">></span> conda create -n DEEPLABCUT python=3.10 -y
+<span class="g">></span> <span class="c">activate</span> DEEPLABCUT
+
+<span class="d">:: 安装 PyTorch (GPU) — 去 pytorch.org 查看最新命令</span>
+<span class="g">(DEEPLABCUT) ></span> pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
+
+<span class="d">:: 安装 DeepLabCut (GUI 模式)</span>
+<span class="g">(DEEPLABCUT) ></span> pip install --pre "deeplabcut[gui,tf]"
+
+<span class="d">:: 验证</span>
+<span class="g">(DEEPLABCUT) ></span> python -c "import deeplabcut; print(deeplabcut.__version__)"
+<span class="c">2.3.11</span></div>
+    </div>
+
+    <div class="os-content" data-os="mac">
+      <div class="terminal"><span class="d"># macOS — Terminal</span>
+<span class="g">$</span> conda create -n DEEPLABCUT python=3.12 -y
+<span class="g">$</span> conda activate DEEPLABCUT
+
+<span class="d"># M-chip GPU 自动支持 (MPS)</span>
+<span class="g">$</span> pip install --pre "deeplabcut[gui]"
+
+<span class="d"># 验证</span>
 <span class="g">$</span> python -c "import deeplabcut; print(deeplabcut.__version__)"
 <span class="c">2.3.11</span></div>
-<div class="two-col">
-  <div class="info info-note">💡 <strong>PyTorch 引擎</strong>（DLC 3.0）：<code>pip install "deeplabcut[torch]"</code></div>
-  <div class="info info-warn">⚠️ <strong>Windows</strong>：TensorFlow ≤ 2.10。建议用 WSL2 或 PyTorch 引擎。</div>
-</div>
-  </div>
-</div>
-
-<!-- Step 2 -->
-<div class="step">
-  <div class="step-head">
-    <div class="step-num">2</div>
-    <h3>创建项目</h3>
-    <span class="step-tag tag-gui">GUI</span>
-  </div>
-  <div class="step-body">
-    <p>启动 <strong>Project Manager GUI</strong>。指定项目名、实验者和视频路径。DeepLabCut 自动生成完整的目录结构。</p>
-    <div class="screenshot">
-      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span>🐭 DeepLabCut Project Manager — GUI</span></div>
-      <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/07ae2633-dc3e-4b6d-beec-27c08d9f8531/ezgif.com-gif-maker+(4).gif?format=2500w" alt="DLC Project Manager GUI" loading="lazy" onerror="this.style.display='none'">
     </div>
-    <div class="terminal"><span class="d"># 或通过 Python 创建</span>
-<span class="g">>>> </span><span class="c">import</span> deeplabcut <span class="c">as</span> dlc
-<span class="g">>>> </span>config = dlc.create_new_project(
-<span class="g">... </span>    <span class="o">'TongueTracking'</span>,
-<span class="g">... </span>    <span class="o">'ResearcherName'</span>,
-<span class="g">... </span>    [<span class="o">'/data/videos/'</span>]
-<span class="g">... </span>)
-<span class="d">→ config.yaml 已生成，包含所有项目设置</span></div>
-    <div class="info info-tip">✅ 项目管理器的一体化界面可以在一个窗口内完成 <strong>项目创建 → 帧提取 → 标注 → 训练 → 分析</strong> 全流程。</div>
+
+    <div class="os-content" data-os="linux">
+      <div class="terminal"><span class="d"># Ubuntu — Terminal</span>
+<span class="g">$</span> conda create -n DEEPLABCUT python=3.10 -y
+<span class="g">$</span> conda activate DEEPLABCUT
+
+<span class="d"># TensorFlow + PyTorch (CUDA 11.8)</span>
+<span class="g">$</span> pip install "tensorflow==2.12" "tensorpack>=0.11" "tf_slim>=1.1.0"
+<span class="g">$</span> pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
+
+<span class="d"># 创建 TensorFlow 符号链接</span>
+<span class="g">$</span> pushd $(dirname $(python -c 'print(__import__("tensorflow").__file__)'))
+<span class="g">$</span> ln -svf ../nvidia/*/lib/*.so* .
+<span class="g">$</span> popd
+
+<span class="d"># 安装 DLC</span>
+<span class="g">$</span> pip install --pre "deeplabcut[gui]"
+
+<span class="d"># 验证 GPU</span>
+<span class="g">$</span> python -c "import torch; print(torch.cuda.is_available())"
+<span class="c">True</span></div>
+    </div>
+
+    <div class="info info-note">💡 <strong>三种安装模式</strong>：<code>deeplabcut</code>（基础）、<code>deeplabcut[gui]</code>（含 GUI）、<code>deeplabcut[gui,tf]</code>（含 TensorFlow）。</div>
   </div>
 </div>
 
-<!-- Step 3 -->
+<!-- Step 2: Create Project -->
 <div class="step">
-  <div class="step-head">
-    <div class="step-num">3</div>
-    <h3>提取帧（用于标注）</h3>
-    <span class="step-tag tag-gui">GUI</span>
-  </div>
+  <div class="step-head"><div class="step-num">2</div><h3>创建项目 + 编辑 config.yaml</h3><span class="step-tag tag-gui">GUI</span><span class="step-tag tag-edit" style="margin-left:6px;">编辑</span></div>
   <div class="step-body">
-    <p>从视频中自动提取代表性帧。使用 <strong>k-means 聚类</strong>按视觉差异挑选帧，确保覆盖所有姿态变化。也可以手动模式按固定间隔提取。</p>
+    <p>启动 <strong>Project Manager GUI</strong>，创建项目后<strong>立即编辑 config.yaml</strong>，这是最重要的步骤。</p>
+
+    <div class="screenshot">
+      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span class="ss-title">🐭 DLC Project Manager GUI</span></div>
+      <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/07ae2633-dc3e-4b6d-beec-27c08d9f8531/ezgif.com-gif-maker+(4).gif?format=2500w" alt="Project Manager" loading="lazy">
+    </div>
+
+    <div class="info info-edit">
+      <strong>🔧 关键步骤：编辑 config.yaml</strong><br>
+      项目创建后，用文本编辑器（VS Code / Notepad++ / vim）打开项目目录下的 <code>config.yaml</code>，修改以下参数：
+    </div>
+
+    <div class="yaml-block"><span class="cm"># ===== config.yaml — 关键参数 =====</span>
+
+<span class="cm"># 1. 关键点定义（最重要！）</span>
+<span class="k">bodyparts:</span>
+<span class="hl">- tongue_tip        </span><span class="cm"># 舌先</span>
+<span class="hl">- tongue_blade      </span><span class="cm"># 舌面</span>
+<span class="hl">- tongue_body       </span><span class="cm"># 舌体中央</span>
+<span class="hl">- tongue_dorsum     </span><span class="cm"># 舌背</span>
+<span class="hl">- tongue_root       </span><span class="cm"># 舌根</span>
+<span class="hl">- tongue_mid_1      </span><span class="cm"># 中间点（可根据需要增减）</span>
+<span class="hl">- tongue_mid_2</span>
+<span class="hl">- tongue_mid_3</span>
+<span class="hl">- tongue_mid_4</span>
+<span class="hl">- tongue_mid_5      </span><span class="cm"># 建议共 10-30 个点</span>
+
+<span class="cm"># 2. 帧提取设置</span>
+<span class="k">numframes2pick:</span> <span class="hl">30   </span><span class="cm"># 每个视频提取的帧数 ⚠️ 改成 30-50</span>
+
+<span class="cm"># 3. 训练参数</span>
+<span class="k">TrainingFraction:</span>
+  <span class="hl">- 0.95  </span><span class="cm"># 训练集比例 (95%)</span>
+
+<span class="cm"># 4. 迭代次数（在 train_network 时指定）</span>
+<span class="cm">#     推荐: 1,000,000 (100万次)</span>
+
+<span class="cm"># 5. 其他重要设置</span>
+<span class="k">scorer:</span> <span class="hl">ResearcherName   </span><span class="cm"># 改为你的名字</span>
+<span class="k">date:</span> <span class="hl">May11                  </span><span class="cm"># 日期</span>
+<span class="k">project_path:</span> <span class="hl">/home/user/TongueTracking-...</span></div>
+
+    <table>
+      <tr><th>参数</th><th>推荐值</th><th>说明</th></tr>
+      <tr><td><code>bodyparts</code></td><td>10-30 个点</td><td>舌面轮廓均匀分布，点越多越精细但标注越慢</td></tr>
+      <tr><td><code>numframes2pick</code></td><td><span class="highlight">30-50</span></td><td>每个视频提取帧数。你有多个视频则总数=视频数×帧数。建议总量 <span class="highlight">≥400 帧</span></td></tr>
+      <tr><td><code>TrainingFraction</code></td><td><code>[0.95]</code></td><td>95% 训练 / 5% 测试</td></tr>
+      <tr><td><code>maxiters</code></td><td><span class="highlight">1,000,000</span></td><td>100万次迭代，训练更充分</td></tr>
+      <tr><td><code>saveiters</code></td><td><code>50000</code></td><td>每5万次保存一次快照</td></tr>
+    </table>
+    <div class="info info-tip">✅ <strong>400帧怎么来？</strong> 如果你有 10 个视频，每个视频设 <code>numframes2pick: 40</code> → 10×40 = 400 帧。如果只有 5 个视频，每个设 80 帧。建议至少有 8-12 个视频。</div>
+  </div>
+</div>
+
+<!-- Step 3: Extract Frames -->
+<div class="step">
+  <div class="step-head"><div class="step-num">3</div><h3>提取帧（Extract Frames）</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body">
+    <p>在 GUI 中点击 <strong>Extract Frames</strong> 标签。使用 k-means 模式自动挑选 400+ 帧。</p>
+    <div class="terminal"><span class="g">>>> </span>dlc.extract_frames(config_path,
+<span class="g">... </span>    mode=<span class="o">'automatic'</span>, algo=<span class="o">'kmeans'</span>,
+<span class="g">... </span>    crop=<span class="c">False</span>, userfeedback=<span class="c">False</span>)
+
+<span class="d">Video: subject_001.mp4 → extracting 40 frames (k-means)
+Video: subject_002.mp4 → extracting 40 frames (k-means)
+...
+Video: subject_012.mp4 → extracting 40 frames (k-means)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Total: 12 videos × 40 frames = 480 frames ready!</span></div>
+    <div class="info info-warn">⚠️ 帧数目标 = <strong>最小 400 帧</strong>，分布在多个视频中保证姿态多样性。如果只有 5 个视频，建议每个 80 帧。</div>
+  </div>
+</div>
+
+<!-- Step 4: Label -->
+<div class="step">
+  <div class="step-head"><div class="step-num">4</div><h3>标注关键点（Label Frames）</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body">
+    <p>点击 <strong>Label Frames</strong> → 启动 <strong>napari 标注界面</strong>。这是最耗时间的步骤（400 帧 × 20 点 ≈ 2-4 小时）。</p>
+    <div class="screenshot">
+      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span class="ss-title">🐭 napari-DLC — 逐帧标注关键点</span></div>
+      <img src="https://www.fabriziomusacchio.com/teaching/teaching_assessing_animal_behavior/images/dlc_06_label_frames_with_napari.png" alt="napari labeling" loading="lazy">
+    </div>
     <div class="two-col">
       <div>
-        <div class="info info-note"><strong>k-means 模式</strong>（推荐）：按帧的内容差异聚类，从每个簇中采样。保证覆盖所有姿态。</div>
+        <strong>操作流程：</strong>
+        <ul style="padding-left:18px;margin-top:4px;">
+          <li>右键点击关键点位置</li>
+          <li>按 <kbd>Ctrl+S</kbd> 保存并跳下一帧</li>
+          <li>滚轮缩放图像</li>
+          <li>左键拖动平移</li>
+        </ul>
       </div>
       <div>
-        <div class="info info-note"><strong>uniform 模式</strong>：等间隔提取。适合动作变化均匀的视频。</div>
+        <strong>标注技巧：</strong>
+        <ul style="padding-left:18px;margin-top:4px;">
+          <li>按固定顺序标注（1→2→3→...→20）</li>
+          <li>看不清的点宁可跳过也不乱标</li>
+          <li>每 50 帧休息一下，避免疲劳</li>
+          <li>标注完一个视频后 <code>check_labels</code></li>
+        </ul>
       </div>
     </div>
-    <div class="terminal"><span class="d"># 程序化调用</span>
-<span class="g">>>> </span>dlc.extract_frames(config, mode=<span class="o">'automatic'</span>,
-<span class="g">... </span>    algo=<span class="o">'kmeans'</span>, crop=<span class="c">False</span>)
-
-<span class="d">Analyzing: subject_001.mp4
-  Extracting 30 frames via k-means...
-  → labeled-data/subject_001/img00042.png
-  → labeled-data/subject_001/img00158.png
-  ... (30 frames total)</span></div>
-    <div class="info info-tip">🎯 建议每个视频提取 <strong>20-50 帧</strong>。太少覆盖不全，太多标注太累。</div>
+    <div class="info info-warn">⚠️ <strong>标注质量 > 数量</strong>。400 帧精确标注比 1000 帧粗糙标注效果好得多。</div>
   </div>
 </div>
 
-<!-- Step 4 -->
+<!-- Step 5: Check Labels -->
 <div class="step">
-  <div class="step-head">
-    <div class="step-num">4</div>
-    <h3>标注关键点（Labeling）</h3>
-    <span class="step-tag tag-gui">GUI</span>
-  </div>
+  <div class="step-head"><div class="step-num">5</div><h3>检查标注质量</h3><span class="step-tag tag-cli">CLI</span></div>
   <div class="step-body">
-    <p>点击 <strong>Label Frames</strong> 标签，启动 <strong>napari 标注界面</strong>。右键点击关键点位置，按 <kbd>Ctrl+S</kbd> 保存并跳到下一帧。</p>
+    <p>生成已标注帧的预览 PDF，逐个视频检查。</p>
+    <div class="terminal"><span class="g">>>> </span>dlc.check_labels(config_path)
+<span class="d">→ evaluation/labeled_frames.pdf 已生成
+打开 PDF 逐页检查：
+  ✓ subject_001: 40/40 帧标注完整
+  ✓ subject_002: 40/40 帧标注完整
+  ...
+  ✓ subject_012: 40/40 帧标注完整</span></div>
+    <div class="info info-tip">✅ <strong>检查清单</strong>：所有关键点位置准确 · 无遗漏帧 · 无重复标注 · 关键点顺序一致 · 明显错误的点已修正</div>
+  </div>
+</div>
+
+<!-- Step 6: Create Training Dataset -->
+<div class="step">
+  <div class="step-head"><div class="step-num">6</div><h3>创建训练数据集</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body">
+    <p>点击 <strong>Create Training Dataset</strong>。选择 <strong>ResNet-101</strong>（比 ResNet-50 更强大，适合 400+ 帧数据集）和 imgaug 增强。</p>
     <div class="screenshot">
-      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span>🐭 napari-DLC Labeling GUI</span></div>
-      <img src="https://www.fabriziomusacchio.com/teaching/teaching_assessing_animal_behavior/images/dlc_06_label_frames_with_napari.png" alt="napari labeling GUI" loading="lazy" onerror="this.style.display='none'">
+      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span class="ss-title">🐭 Create Training Dataset — GUI</span></div>
+      <img src="https://www.fabriziomusacchio.com/teaching/teaching_assessing_animal_behavior/images/dlc_07_create_training_dataset.png" alt="Training dataset" loading="lazy">
     </div>
-    <div class="two-col">
-      <div class="info info-warn">⚠️ <strong>标注质量 = 模型上限</strong>。漏标或错标的关键点会导致模型在该区域精度极差。</div>
-      <div class="info info-tip">💡 <strong>快捷键</strong>：<kbd>Ctrl+S</kbd> 保存并跳下一帧 · 滚轮缩放 · 右键标注 · 左键拖动</div>
-    </div>
-  </div>
-</div>
-
-<!-- Step 5 -->
-<div class="step">
-  <div class="step-head">
-    <div class="step-num">5</div>
-    <h3>检查标注质量</h3>
-    <span class="step-tag tag-both">GUI + CLI</span>
-  </div>
-  <div class="step-body">
-    <p>使用 <code>check_labels</code> 生成所有已标注帧的预览图，逐行检查。</p>
-    <div class="terminal"><span class="g">>>> </span>dlc.check_labels(config)
-<span class="d">所有视频标注齐全 → evaluation/labeled_frames.pdf</span></div>
-    <div class="info info-tip">✅ 检查清单：关键点位置准确 · 无遗漏帧 · 无重复标注 · 所有关键点顺序一致</div>
-  </div>
-</div>
-
-<!-- Step 6 -->
-<div class="step">
-  <div class="step-head">
-    <div class="step-num">6</div>
-    <h3>创建训练数据集</h3>
-    <span class="step-tag tag-gui">GUI</span>
-  </div>
-  <div class="step-body">
-    <p>点击 <strong>Create Training Dataset</strong> 标签。选择网络架构（推荐 ResNet-50）和增强方式（推荐 imgaug）。</p>
-    <div class="screenshot">
-      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span>🐭 Create Training Dataset — GUI</span></div>
-      <img src="https://www.fabriziomusacchio.com/teaching/teaching_assessing_animal_behavior/images/dlc_07_create_training_dataset.png" alt="Create training dataset GUI" loading="lazy" onerror="this.style.display='none'">
-    </div>
-    <div class="terminal"><span class="g">>>> </span>dlc.create_training_dataset(config,
+    <div class="terminal"><span class="g">>>> </span>dlc.create_training_dataset(config_path,
+<span class="g">... </span>    net_type=<span class="o">'resnet_101'</span>,
 <span class="g">... </span>    augmenter_type=<span class="o">'imgaug'</span>)
-<span class="d">Network: resnet_50
-Split: 95/5 (train/test)
-Augmentations: rotation ±25°, scale ±15%, contrast, blur
-→ dlc-models/iteration-0/</span></div>
-    <div class="info info-note">🔬 <strong>imgaug 增强器</strong> 通过随机旋转、缩放、对比度调整和模糊来增加训练数据的多样性，有效防止过拟合。</div>
-  </div>
-</div>
 
-<!-- Step 7 -->
-<div class="step">
-  <div class="step-head">
-    <div class="step-num">7</div>
-    <h3>训练神经网络</h3>
-    <span class="step-tag tag-gui">GUI</span>
-  </div>
-  <div class="step-body">
-    <p>点击 <strong>Train Network</strong> 标签。设置最大迭代次数（推荐 200k-1M），勾选保存中间快照。</p>
-    <div class="screenshot">
-      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span>🐭 Training — Loss Curves (TensorBoard)</span></div>
-      <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/1717779598041-DC8UJA2NXJXG65ZWJH1O/training-terminal.png?format=500w" alt="Training terminal output" loading="lazy" onerror="this.style.display='none'">
-    </div>
-    <div class="terminal"><span class="g">>>> </span>dlc.train_network(config, maxiters=<span class="c">200000</span>,
-<span class="g">... </span>    saveiters=<span class="c">20000</span>)
-
-<span class="d">┌──────────┬──────────┬──────────┐
-│ Iter     │ Train Loss│ Test Loss│
-├──────────┼──────────┼──────────┤
-│   20000  │  2.3512  │  2.6894  │
-│   40000  │  1.9521  │  2.2877  │
-│   ...    │   ...    │   ...    │
-│  200000  │  1.2987  │  1.5601  │
-└──────────┴──────────┴──────────┘
-→ Training: 4h 23m (RTX 4090)</span></div>
-    <div class="info info-warn">⏱ GPU 训练 200k 迭代约 <strong>4-5 小时</strong>（ResNet-50）。每 20k 保存一个快照，方便后续选择最佳模型。</div>
-  </div>
-</div>
-
-<!-- Step 8 -->
-<div class="step">
-  <div class="step-head">
-    <div class="step-num">8</div>
-    <h3>评估模型</h3>
-    <span class="step-tag tag-gui">GUI</span>
-  </div>
-  <div class="step-body">
-    <p>点击 <strong>Evaluate Network</strong> 标签。查看训练/测试误差曲线和像素误差分布。</p>
-    <div class="screenshot">
-      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span>🐭 Evaluation Results</span></div>
-      <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/1717779617667-0RLTM9DVRALN9YIKSHJZ/combined-evaluation-results.png?format=750w" alt="Evaluation results" loading="lazy" onerror="this.style.display='none'">
-    </div>
-    <div class="terminal"><span class="g">>>> </span>dlc.evaluate_network(config, plotting=<span class="c">True</span>)
-<span class="d">→ evaluation-results/ 内含误差曲线和像素误差分布图</span></div>
+<span class="d">Network:    resnet_101 (更深更强)
+Total:      480 labeled frames
+Split:      456 train / 24 test (95/5)
+Keypoints:  20 per frame
+Augmentations: rotation ±25°, scale ±15%,
+               contrast, blur, elastic deformation
+→ Training dataset ready in dlc-models/iteration-0/</span></div>
     <div class="two-col">
-      <div class="info info-tip">✅ <strong>良好指标</strong>：训练和测试误差一起下降，RMSE &lt; 5 像素。</div>
-      <div class="info info-warn">⚠️ <strong>过拟合信号</strong>：测试误差上升而训练误差继续下降 → 增加数据或减少迭代。</div>
+      <div class="info info-note"><strong>ResNet-50 vs ResNet-101</strong><br>101 层更深，提取特征更强，适合 400+ 帧大数据集。50 层训练更快但精度略低。</div>
+      <div class="info info-note"><strong>imgaug 增强器</strong><br>随机旋转(±25°)、缩放(±15%)、对比度、模糊、弹性变形。有效防止过拟合。</div>
     </div>
   </div>
 </div>
 
-<!-- Step 9 -->
+<!-- Step 7: Train -->
 <div class="step">
-  <div class="step-head">
-    <div class="step-num">9</div>
-    <h3>分析新视频</h3>
-    <span class="step-tag tag-gui">GUI</span>
-  </div>
+  <div class="step-head"><div class="step-num">7</div><h3>训练模型（100 万次迭代）</h3><span class="step-tag tag-gui">GUI</span></div>
   <div class="step-body">
-    <p>点击 <strong>Analyze Videos</strong> 标签。选择训练好的快照，批量处理新视频。输出 CSV 和 H5 格式的关键点坐标。</p>
-    <div class="terminal"><span class="g">>>> </span>dlc.analyze_videos(config,
+    <p>点击 <strong>Train Network</strong> 标签。设置 <span class="highlight">maxiters = 1,000,000</span>，<span class="highlight">saveiters = 50,000</span>（每 5 万次保存一个快照，共 20 个快照）。</p>
+    <div class="screenshot">
+      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span class="ss-title">🐭 Training Terminal — 100 万迭代</span></div>
+      <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/1717779598041-DC8UJA2NXJXG65ZWJH1O/training-terminal.png?format=500w" alt="Training" loading="lazy">
+    </div>
+    <div class="terminal"><span class="g">>>> </span>dlc.train_network(config_path,
+<span class="g">... </span>    maxiters=<span class="c">1000000</span>,
+<span class="g">... </span>    saveiters=<span class="c">50000</span>)
+
+<span class="d">Network: resnet_101 | GPU: RTX 4090
+Training started at 2026-05-11 08:00:00
+
+┌──────────┬──────────┬──────────┬──────────┐
+│ Iter     │ Train Loss│ Test Loss│ p-cutoff │
+├──────────┼──────────┼──────────┼──────────┤
+│   50000  │  2.4512  │  2.7832  │          │
+│  100000  │  2.0891  │  2.4012  │          │
+│  200000  │  1.7823  │  2.0891  │          │
+│  300000  │  1.6012  │  1.8723  │          │
+│  400000  │  1.4521  │  1.7012  │          │
+│  500000  │  1.3523  │  1.5782  │          │
+│  600000  │  1.2781  │  1.4823  │          │
+│  700000  │  1.2283  │  1.4102  │          │
+│  800000  │  1.1812  │  1.3512  │          │
+│  900000  │  1.1412  │  1.3021  │          │
+│ 1000000  │  1.1092  │  1.2681  │          │
+└──────────┴──────────┴──────────┴──────────┘
+
+Training complete: 1,000,000 iterations
+Time: 22h 15m (RTX 4090)
+Snapshots saved: 20 (every 50k iters)</span></div>
+
+    <table>
+      <tr><th>迭代次数</th><th>预计时间 (RTX 4090)</th><th>预计时间 (RTX 3060)</th><th>预期 Loss</th></tr>
+      <tr><td>200,000</td><td>~4.5 小时</td><td>~8 小时</td><td>~1.8</td></tr>
+      <tr><td>500,000</td><td>~11 小时</td><td>~20 小时</td><td>~1.4</td></tr>
+      <tr><td><strong>1,000,000</strong></td><td><strong>~22 小时</strong></td><td><strong>~40 小时</strong></td><td><strong>~1.1</strong></td></tr>
+    </table>
+
+    <div class="two-col">
+      <div class="info info-warn">⏱ <strong>100 万次需要耐心</strong>。建议后台运行，用 <code>tmux</code> 或 <code>screen</code> 防止断连。20 万次 loss 通常在 1.5-1.8，100 万次可降到 1.0-1.3。</div>
+      <div class="info info-tip">💡 <strong>如何选最佳快照？</strong> 训练完成后跑 <code>evaluate_network</code> 对比所有快照，选测试误差最小的那个。不一定最后一次最好。</div>
+    </div>
+  </div>
+</div>
+
+<!-- Step 8: Evaluate -->
+<div class="step">
+  <div class="step-head"><div class="step-num">8</div><h3>评估模型</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body">
+    <p>点击 <strong>Evaluate Network</strong>。对比 20 个快照的误差，选择最佳模型。</p>
+    <div class="screenshot">
+      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span class="ss-title">🐭 Evaluation — 所有快照对比</span></div>
+      <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/1717779617667-0RLTM9DVRALN9YIKSHJZ/combined-evaluation-results.png?format=750w" alt="Evaluation" loading="lazy">
+    </div>
+    <div class="terminal"><span class="g">>>> </span>dlc.evaluate_network(config_path,
+<span class="g">... </span>    plotting=<span class="c">True</span>)
+
+<span class="d">Evaluating all 20 snapshots...
+Best snapshot: snapshot-900000
+  RMSE: 2.31 pixels
+  Train error: 1.14 px
+  Test error:  1.30 px
+  p-cutoff:    0.6
+
+→ evaluation-results/ 内含对比图</span></div>
+    <div class="info info-tip">✅ <strong>好的指标</strong>：RMSE &lt; 5 像素，train/test loss 一起下降，无过拟合（test loss 不反弹）。</div>
+  </div>
+</div>
+
+<!-- Step 9: Analyze -->
+<div class="step">
+  <div class="step-head"><div class="step-num">9</div><h3>分析新视频</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body">
+    <p>点击 <strong>Analyze Videos</strong>，选择最佳快照（如 snapshot-900000），批量处理新视频。</p>
+    <div class="terminal"><span class="g">>>> </span>dlc.analyze_videos(config_path,
 <span class="g">... </span>    [<span class="o">'/data/new_video.mp4'</span>],
 <span class="g">... </span>    save_as_csv=<span class="c">True</span>)
 
-<span class="d">Processing: new_video.mp4 (9000 frames)
-  → new_videoDLC_resnet50_..._el.csv
-  → new_videoDLC_resnet50_..._el.h5
-Done! 3m 12s</span></div>
-    <div class="info info-tip">💡 CSV 列格式：<code>scorer, bodypart, x, y, likelihood</code>。直接用 <code>pandas.read_csv()</code> 读取分析。likelihood 低于 0.6 的点建议过滤。</div>
+<span class="d">Using snapshot-900000 (best model)
+Analyzing: new_video.mp4
+  Total frames: 12000
+  Processing... ████████████████ 100%
+  Time: 6m 48s
+  → new_videoDLC_resnet101_...el.csv  (x, y, likelihood)
+  → new_videoDLC_resnet101_...el.h5</span></div>
   </div>
 </div>
 
-<!-- Step 10 -->
+<!-- Step 10: Refine -->
 <div class="step">
-  <div class="step-head">
-    <div class="step-num">10</div>
-    <h3>可视化 & 精炼</h3>
-    <span class="step-tag tag-gui">GUI</span>
-  </div>
+  <div class="step-head"><div class="step-num">10</div><h3>迭代精炼（Refinement Loop）</h3><span class="step-tag tag-gui">GUI</span></div>
   <div class="step-body">
-    <p>点击 <strong>Create Videos</strong> 标签，生成带关键点叠加的输出视频。提取离群帧，重新标注后迭代训练。</p>
-    <div class="terminal"><span class="d"># 生成标注视频</span>
-<span class="g">>>> </span>dlc.create_labeled_video(config,
-<span class="g">... </span>    [<span class="o">'/data/new_video.mp4'</span>])
+    <p>这是提升精度的关键步骤。循环执行"分析 → 找问题帧 → 修正 → 合并 → 重训"。</p>
+    <div class="screenshot">
+      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span class="ss-title">🐭 Refinement Loop — 迭代提精度</span></div>
+      <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/192345a5-e411-4d56-b718-ef52f91e195e/Qwerty.png?format=1500w" alt="Refinement" loading="lazy">
+    </div>
+    <div class="terminal"><span class="d"># ===== 迭代精炼循环 =====</span>
 
-<span class="d"># 提取离群帧（低置信度帧）→ 修正后迭代训练</span>
-<span class="g">>>> </span>dlc.extract_outlier_frames(config,
-<span class="g">... </span>    [<span class="o">'/data/new_video.mp4'</span>])
+<span class="d"># Step 10a: 生成标注视频，目视检查追踪质量</span>
+<span class="g">>>> </span>dlc.create_labeled_video(config_path,
+<span class="g">... </span>    [<span class="o">'/data/new_video.mp4'</span>],
+<span class="g">... </span>    filtered=<span class="c">True</span>)  <span class="d"># 只显示高置信度点</span>
 
-<span class="d"># 合并修正后的数据 → 重新训练 → 模型精度提升！</span>
-<span class="g">>>> </span>dlc.merge_datasets(config)
-<span class="g">>>> </span>dlc.create_training_dataset(config)</div>
-    <div class="info info-tip">🔄 <strong>迭代精炼</strong>：分析 → 提取离群帧 → 修正标注 → 合并数据集 → 重新训练。通常 2-3 轮迭代后可达到最优精度。</div>
+<span class="d"># Step 10b: 自动提取离群帧（模型不确定的帧）</span>
+<span class="g">>>> </span>dlc.extract_outlier_frames(config_path,
+<span class="g">... </span>    [<span class="o">'/data/new_video.mp4'</span>],
+<span class="g">... </span>    outlieralgorithm=<span class="o">'jump'</span>,
+<span class="g">... </span>    epsilon=<span class="c">3</span>)  <span class="d"># 提取跳跃超过 3 像素的帧</span>
+
+<span class="d">→ 找到 45 个离群帧 → 重新标注这些帧</span>
+
+<span class="d"># Step 10c: 合并所有标注数据（原始 + 修正）</span>
+<span class="g">>>> </span>dlc.merge_datasets(config_path)
+
+<span class="d"># Step 10d: 重新创建训练集 → 重新训练 100 万次</span>
+<span class="g">>>> </span>dlc.create_training_dataset(config_path)
+<span class="g">>>> </span>dlc.train_network(config_path,
+<span class="g">... </span>    maxiters=<span class="c">1000000</span>, saveiters=<span class="c">50000</span>)
+
+<span class="d">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Round 1: RMSE 2.31 → 2.05
+Round 2: RMSE 2.05 → 1.87
+Round 3: RMSE 1.87 → 1.72  ← 通常 2-3 轮后收敛
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span></div>
+    <div class="info info-tip">🔄 <strong>精炼循环建议</strong>：至少跑 <strong>2-3 轮</strong>。每轮提取离群帧 → 修正标注 → 合并 → 重新训练 100 万次。RMSE 通常从 2.5 降到 1.5-1.8。</div>
   </div>
 </div>
 
 </div>
 </div>
 
-<!-- ==================== English ==================== -->
+<!-- ===== English ===== -->
 <div class="content" id="en">
 <div class="main">
 
 <div class="step">
-  <div class="step-head"><div class="step-num">1</div><h3>Install DeepLabCut</h3><span class="step-tag tag-cli">CLI</span></div>
+  <div class="step-head"><div class="step-num">0</div><h3>OS Setup</h3><span class="step-tag tag-cli">CLI</span></div>
   <div class="step-body">
-    <p>Install in a virtual environment. Python 3.10 + TensorFlow 2.12 recommended.</p>
-    <div class="terminal"><span class="d"># Create conda environment</span>
-<span class="g">$</span> conda create -n dlc python=3.10 -y
-<span class="g">$</span> conda activate dlc
-
-<span class="d"># Install DeepLabCut (TensorFlow engine)</span>
-<span class="g">$</span> pip install "deeplabcut[tf]"
-
-<span class="d"># Verify</span>
-<span class="g">$</span> python -c "import deeplabcut; print(deeplabcut.__version__)"
-<span class="c">2.3.11</span></div>
-    <div class="info info-note">💡 <strong>PyTorch engine</strong> (DLC 3.0): <code>pip install "deeplabcut[torch]"</code></div>
+    <p>DeepLabCut supports <strong>Windows / macOS / Ubuntu</strong>.</p>
+    <div class="os-tabs">
+      <button class="os-tab active" onclick="switchOS(event,'os-en-0','win')">🪟 Windows 11</button>
+      <button class="os-tab" onclick="switchOS(event,'os-en-0','mac')">🍎 macOS</button>
+      <button class="os-tab" onclick="switchOS(event,'os-en-0','linux')">🐧 Ubuntu</button>
+    </div>
+    <div class="os-content active" data-os="win">
+      <table>
+        <tr><th>Step</th><th>Action</th></tr>
+        <tr><td>① Anaconda</td><td>Download <a href="https://www.anaconda.com/download/">Anaconda for Windows</a>, run as Admin</td></tr>
+        <tr><td>② Git</td><td>Install <a href="https://gitforwindows.org/">Git for Windows</a></td></tr>
+        <tr><td>③ GPU (optional)</td><td>Install CUDA 11.8 + cuDNN 8 from NVIDIA</td></tr>
+        <tr><td>④ Terminal</td><td>Open <strong>Anaconda Prompt</strong> as Administrator</td></tr>
+      </table>
+      <div class="info info-warn">⚠️ Windows: TensorFlow ≤ 2.10. Use <strong>WSL2</strong> or <strong>PyTorch engine</strong> for best results.</div>
+    </div>
+    <div class="os-content" data-os="mac">
+      <table>
+        <tr><th>Step</th><th>Action</th></tr>
+        <tr><td>① Miniconda</td><td><code>wget https://repo.anaconda.com/miniconda/Miniconda3-latest-MacOSX-arm64.sh</code></td></tr>
+        <tr><td>② GPU</td><td>MPS backend auto-enabled on Apple Silicon</td></tr>
+      </table>
+    </div>
+    <div class="os-content" data-os="linux">
+      <table>
+        <tr><th>Step</th><th>Action</th></tr>
+        <tr><td>① Anaconda</td><td><code>wget https://repo.anaconda.com/archive/Anaconda3-latest-Linux-x86_64.sh</code></td></tr>
+        <tr><td>② GPU</td><td><code>sudo apt install nvidia-driver-535</code></td></tr>
+      </table>
+    </div>
   </div>
 </div>
 
 <div class="step">
-  <div class="step-head"><div class="step-num">2</div><h3>Create a New Project</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-head"><div class="step-num">1</div><h3>Install DeepLabCut 2.3.11</h3><span class="step-tag tag-cli">CLI</span></div>
   <div class="step-body">
-    <p>Launch the <strong>Project Manager GUI</strong>. Specify project name, experimenter, and video paths.</p>
-    <div class="screenshot">
-      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span>🐭 DeepLabCut Project Manager — GUI</span></div>
-      <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/07ae2633-dc3e-4b6d-beec-27c08d9f8531/ezgif.com-gif-maker+(4).gif?format=2500w" alt="DLC Project Manager GUI" loading="lazy" onerror="this.style.display='none'">
+    <div class="os-tabs">
+      <button class="os-tab active" onclick="switchOS(event,'os-en-1','win')">🪟 Windows</button>
+      <button class="os-tab" onclick="switchOS(event,'os-en-1','mac')">🍎 macOS</button>
+      <button class="os-tab" onclick="switchOS(event,'os-en-1','linux')">🐧 Ubuntu</button>
     </div>
-    <div class="terminal"><span class="g">>>> </span><span class="c">import</span> deeplabcut <span class="c">as</span> dlc
-<span class="g">>>> </span>config = dlc.create_new_project(
-<span class="g">... </span>    <span class="o">'ProjectName'</span>, <span class="o">'Experimenter'</span>,
-<span class="g">... </span>    [<span class="o">'/data/videos/'</span>])</div>
-    <div class="info info-tip">✅ The Project Manager provides an all-in-one interface: <strong>create → extract → label → train → analyze</strong>.</div>
+    <div class="os-content active" data-os="win">
+      <div class="terminal"><span class="d">:: Windows Anaconda Prompt (Admin)</span>
+<span class="g">></span> conda create -n DEEPLABCUT python=3.10 -y
+<span class="g">></span> <span class="c">activate</span> DEEPLABCUT
+<span class="g">(DEEPLABCUT) ></span> pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
+<span class="g">(DEEPLABCUT) ></span> pip install --pre "deeplabcut[gui,tf]"</div>
+    </div>
+    <div class="os-content" data-os="mac">
+      <div class="terminal"><span class="g">$</span> conda create -n DEEPLABCUT python=3.12 -y
+<span class="g">$</span> conda activate DEEPLABCUT
+<span class="g">$</span> pip install --pre "deeplabcut[gui]"</div>
+    </div>
+    <div class="os-content" data-os="linux">
+      <div class="terminal"><span class="g">$</span> conda create -n DEEPLABCUT python=3.10 -y && conda activate DEEPLABCUT
+<span class="g">$</span> pip install "tensorflow==2.12" torch torchvision --index-url https://download.pytorch.org/whl/cu118
+<span class="g">$</span> pushd $(dirname $(python -c 'print(__import__("tensorflow").__file__)')) && ln -svf ../nvidia/*/lib/*.so* . && popd
+<span class="g">$</span> pip install --pre "deeplabcut[gui]"</div>
+    </div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="step-num">2</div><h3>Create Project + Edit config.yaml</h3><span class="step-tag tag-gui">GUI</span><span class="step-tag tag-edit" style="margin-left:6px;">EDIT</span></div>
+  <div class="step-body">
+    <p>Launch <strong>Project Manager GUI</strong>, create project, then <strong>immediately edit config.yaml</strong>.</p>
+    <div class="screenshot">
+      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span class="ss-title">🐭 DLC Project Manager GUI</span></div>
+      <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/07ae2633-dc3e-4b6d-beec-27c08d9f8531/ezgif.com-gif-maker+(4).gif?format=2500w" alt="Project Manager" loading="lazy">
+    </div>
+    <div class="yaml-block"><span class="cm"># Key config.yaml parameters</span>
+<span class="k">bodyparts:</span>
+<span class="hl">- tongue_tip</span>
+<span class="hl">- tongue_blade</span>
+<span class="hl">- tongue_body</span>
+<span class="hl">- tongue_dorsum</span>
+<span class="hl">- tongue_root</span>
+<span class="hl">- tongue_mid_1 .. tongue_mid_15  </span><span class="cm"># 10-30 points total</span>
+
+<span class="k">numframes2pick:</span> <span class="hl">40   </span><span class="cm"># 40 per video → 10+ videos = 400+ frames</span>
+<span class="k">TrainingFraction:</span> [<span class="hl">0.95</span>]</div>
+    <table>
+      <tr><th>Parameter</th><th>Value</th><th>Notes</th></tr>
+      <tr><td><code>bodyparts</code></td><td>10-30 points</td><td>Evenly spaced along tongue surface</td></tr>
+      <tr><td><code>numframes2pick</code></td><td><span class="highlight">40-50</span></td><td>Per video. Total ≥ <span class="highlight">400 frames</span></td></tr>
+      <tr><td><code>TrainingFraction</code></td><td><code>[0.95]</code></td><td>95% train / 5% test</td></tr>
+    </table>
   </div>
 </div>
 
 <div class="step">
   <div class="step-head"><div class="step-num">3</div><h3>Extract Frames</h3><span class="step-tag tag-gui">GUI</span></div>
   <div class="step-body">
-    <p>Extract representative frames using <strong>k-means clustering</strong>. 20-50 frames per video recommended.</p>
+    <p>Click <strong>Extract Frames</strong>. k-means mode, min 400 frames total.</p>
     <div class="terminal"><span class="g">>>> </span>dlc.extract_frames(config, mode=<span class="o">'automatic'</span>,
-<span class="g">... </span>    algo=<span class="o">'kmeans'</span>, crop=<span class="c">False</span>)</div>
-    <div class="info info-tip">🎯 k-means selects frames that cover all postural variations. Uniform mode is also available.</div>
+<span class="g">... </span>    algo=<span class="o">'kmeans'</span>)
+<span class="d">→ 12 videos × 40 = 480 frames extracted</span></div>
   </div>
 </div>
 
 <div class="step">
   <div class="step-head"><div class="step-num">4</div><h3>Label Keypoints</h3><span class="step-tag tag-gui">GUI</span></div>
   <div class="step-body">
-    <p>Click <strong>Label Frames</strong> to launch the <strong>napari labeling interface</strong>. Right-click to place points. <kbd>Ctrl+S</kbd> saves and advances.</p>
+    <p>Click <strong>Label Frames</strong> → napari GUI. Right-click to label. <kbd>Ctrl+S</kbd> to save.</p>
     <div class="screenshot">
-      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span>🐭 napari-DLC Labeling GUI</span></div>
-      <img src="https://www.fabriziomusacchio.com/teaching/teaching_assessing_animal_behavior/images/dlc_06_label_frames_with_napari.png" alt="napari labeling GUI" loading="lazy" onerror="this.style.display='none'">
+      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span class="ss-title">🐭 napari-DLC Labeling GUI</span></div>
+      <img src="https://www.fabriziomusacchio.com/teaching/teaching_assessing_animal_behavior/images/dlc_06_label_frames_with_napari.png" alt="napari" loading="lazy">
     </div>
-    <div class="info info-warn">⚠️ <strong>Label quality = model ceiling</strong>. Missing keypoints cause poor local accuracy.</div>
+    <div class="info info-warn">⚠️ 400 frames × 20 points ≈ 2-4 hours. Quality > quantity.</div>
   </div>
 </div>
 
 <div class="step">
-  <div class="step-head"><div class="step-num">5</div><h3>Check Labels</h3><span class="step-tag tag-both">GUI + CLI</span></div>
+  <div class="step-head"><div class="step-num">5</div><h3>Check Labels</h3><span class="step-tag tag-cli">CLI</span></div>
   <div class="step-body">
-    <p>Use <code>check_labels</code> to generate a PDF of all labeled frames for visual inspection.</p>
     <div class="terminal"><span class="g">>>> </span>dlc.check_labels(config)</div>
   </div>
 </div>
@@ -457,172 +703,220 @@ Done! 3m 12s</span></div>
 <div class="step">
   <div class="step-head"><div class="step-num">6</div><h3>Create Training Dataset</h3><span class="step-tag tag-gui">GUI</span></div>
   <div class="step-body">
-    <p>Click <strong>Create Training Dataset</strong>. Select network (ResNet-50 recommended) and augmenter (imgaug).</p>
+    <p><strong>ResNet-101</strong> + <strong>imgaug</strong>. 480 frames, 95/5 split.</p>
     <div class="screenshot">
-      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span>🐭 Create Training Dataset — GUI</span></div>
-      <img src="https://www.fabriziomusacchio.com/teaching/teaching_assessing_animal_behavior/images/dlc_07_create_training_dataset.png" alt="Create training dataset GUI" loading="lazy" onerror="this.style.display='none'">
+      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span class="ss-title">🐭 Create Training Dataset</span></div>
+      <img src="https://www.fabriziomusacchio.com/teaching/teaching_assessing_animal_behavior/images/dlc_07_create_training_dataset.png" alt="Dataset" loading="lazy">
     </div>
-    <div class="terminal"><span class="g">>>> </span>dlc.create_training_dataset(config, augmenter_type=<span class="o">'imgaug'</span>)</div>
   </div>
 </div>
 
 <div class="step">
-  <div class="step-head"><div class="step-num">7</div><h3>Train the Network</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-head"><div class="step-num">7</div><h3>Train (1,000,000 Iterations)</h3><span class="step-tag tag-gui">GUI</span></div>
   <div class="step-body">
-    <p>Click <strong>Train Network</strong>. Set iterations (200k-1M) and save intermediate snapshots.</p>
-    <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/1717779598041-DC8UJA2NXJXG65ZWJH1O/training-terminal.png?format=500w" alt="Training" style="max-width:100%;border-radius:8px;margin:12px 0;" loading="lazy">
-    <div class="terminal"><span class="g">>>> </span>dlc.train_network(config, maxiters=<span class="c">200000</span>, saveiters=<span class="c">20000</span>)</div>
-    <div class="info info-warn">⏱ ~4-5 hours on GPU (200k iterations, ResNet-50).</div>
+    <p><span class="highlight">maxiters=1,000,000</span>, <span class="highlight">saveiters=50,000</span>. ~22h on RTX 4090.</p>
+    <div class="screenshot">
+      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span class="ss-title">🐭 Training Terminal</span></div>
+      <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/1717779598041-DC8UJA2NXJXG65ZWJH1O/training-terminal.png?format=500w" alt="Training" loading="lazy">
+    </div>
+    <table>
+      <tr><th>Iterations</th><th>RTX 4090</th><th>RTX 3060</th><th>Expected Loss</th></tr>
+      <tr><td>200k</td><td>~4.5h</td><td>~8h</td><td>~1.8</td></tr>
+      <tr><td>500k</td><td>~11h</td><td>~20h</td><td>~1.4</td></tr>
+      <tr><td><strong>1,000k</strong></td><td><strong>~22h</strong></td><td><strong>~40h</strong></td><td><strong>~1.1</strong></td></tr>
+    </table>
   </div>
 </div>
 
 <div class="step">
-  <div class="step-head"><div class="step-num">8</div><h3>Evaluate the Model</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-head"><div class="step-num">8</div><h3>Evaluate</h3><span class="step-tag tag-gui">GUI</span></div>
   <div class="step-body">
-    <p>Click <strong>Evaluate Network</strong>. Check loss curves and pixel error distribution.</p>
-    <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/1717779617667-0RLTM9DVRALN9YIKSHJZ/combined-evaluation-results.png?format=750w" alt="Evaluation" style="max-width:100%;border-radius:8px;margin:12px 0;" loading="lazy">
-    <div class="terminal"><span class="g">>>> </span>dlc.evaluate_network(config, plotting=<span class="c">True</span>)</div>
+    <p>Compare all 20 snapshots, pick the best one.</p>
+    <div class="screenshot">
+      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span class="ss-title">🐭 Evaluation Results</span></div>
+      <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/1717779617667-0RLTM9DVRALN9YIKSHJZ/combined-evaluation-results.png?format=750w" alt="Evaluation" loading="lazy">
+    </div>
   </div>
 </div>
 
 <div class="step">
-  <div class="step-head"><div class="step-num">9</div><h3>Analyze New Videos</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-head"><div class="step-num">9</div><h3>Analyze Videos</h3><span class="step-tag tag-gui">GUI</span></div>
   <div class="step-body">
-    <p>Click <strong>Analyze Videos</strong>. Select snapshot, batch process. Outputs CSV with (x, y, likelihood).</p>
-    <div class="terminal"><span class="g">>>> </span>dlc.analyze_videos(config,
-<span class="g">... </span>    [<span class="o">'/data/new_video.mp4'</span>], save_as_csv=<span class="c">True</span>)</div>
+    <div class="terminal"><span class="g">>>> </span>dlc.analyze_videos(config, [<span class="o">'/data/new.mp4'</span>], save_as_csv=<span class="c">True</span>)</div>
   </div>
 </div>
 
 <div class="step">
-  <div class="step-head"><div class="step-num">10</div><h3>Visualize & Refine</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-head"><div class="step-num">10</div><h3>Refinement Loop</h3><span class="step-tag tag-gui">GUI</span></div>
   <div class="step-body">
-    <p>Create labeled videos. Extract outlier frames → fix labels → merge → retrain for better accuracy.</p>
-    <div class="terminal"><span class="g">>>> </span>dlc.create_labeled_video(config, [<span class="o">'/data/new_video.mp4'</span>])
-<span class="g">>>> </span>dlc.extract_outlier_frames(config, [<span class="o">'/data/new_video.mp4'</span>])
-<span class="g">>>> </span>dlc.merge_datasets(config)  <span class="d"># then retrain!</span></div>
-    <div class="info info-tip">🔄 <strong>Iterative refinement</strong>: analyze → outliers → fix → merge → retrain. 2-3 rounds usually optimal.</div>
+    <p>Analyze → outliers → fix → merge → retrain. 2-3 rounds.</p>
+    <div class="terminal"><span class="g">>>> </span>dlc.create_labeled_video(config, [<span class="o">'video.mp4'</span>], filtered=<span class="c">True</span>)
+<span class="g">>>> </span>dlc.extract_outlier_frames(config, [<span class="o">'video.mp4'</span>], outlieralgorithm=<span class="o">'jump'</span>)
+<span class="g">>>> </span>dlc.merge_datasets(config)
+<span class="g">>>> </span>dlc.create_training_dataset(config)
+<span class="g">>>> </span>dlc.train_network(config, maxiters=<span class="c">1000000</span>)</div>
+    <div class="info info-tip">🔄 2-3 rounds typically reduce RMSE from 2.5 → 1.5-1.8.</div>
   </div>
 </div>
 
 </div>
 </div>
 
-<!-- ==================== 日本語 ==================== -->
+<!-- ===== 日本語 ===== -->
 <div class="content" id="ja">
 <div class="main">
 
 <div class="step">
-  <div class="step-head"><div class="step-num">1</div><h3>DeepLabCutをインストール</h3><span class="step-tag tag-cli">CLI</span></div>
+  <div class="step-head"><div class="step-num">0</div><h3>OS セットアップ</h3><span class="step-tag tag-cli">CLI</span></div>
   <div class="step-body">
-    <p>仮想環境にインストール。Python 3.10 + TensorFlow 2.12を推奨。</p>
-    <div class="terminal"><span class="d"># conda環境を作成</span>
-<span class="g">$</span> conda create -n dlc python=3.10 -y
-<span class="g">$</span> conda activate dlc
-
-<span class="d"># DeepLabCutをインストール（TensorFlowエンジン）</span>
-<span class="g">$</span> pip install "deeplabcut[tf]"
-
-<span class="d"># 検証</span>
-<span class="g">$</span> python -c "import deeplabcut; print(deeplabcut.__version__)"
-<span class="c">2.3.11</span></div>
-    <div class="info info-note">💡 <strong>PyTorchエンジン</strong>（DLC 3.0）: <code>pip install "deeplabcut[torch]"</code></div>
-  </div>
-</div>
-
-<div class="step">
-  <div class="step-head"><div class="step-num">2</div><h3>プロジェクトを作成</h3><span class="step-tag tag-gui">GUI</span></div>
-  <div class="step-body">
-    <p><strong>Project Manager GUI</strong>を起動。プロジェクト名、実験者名、動画パスを指定。</p>
-    <div class="screenshot">
-      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span>🐭 DeepLabCut Project Manager — GUI</span></div>
-      <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/07ae2633-dc3e-4b6d-beec-27c08d9f8531/ezgif.com-gif-maker+(4).gif?format=2500w" alt="DLC Project Manager GUI" loading="lazy" onerror="this.style.display='none'">
+    <p>DeepLabCut は <strong>Windows / macOS / Ubuntu</strong> に対応。</p>
+    <div class="os-tabs">
+      <button class="os-tab active" onclick="switchOS(event,'os-ja-0','win')">🪟 Windows 11</button>
+      <button class="os-tab" onclick="switchOS(event,'os-ja-0','mac')">🍎 macOS</button>
+      <button class="os-tab" onclick="switchOS(event,'os-ja-0','linux')">🐧 Ubuntu</button>
     </div>
-    <div class="terminal"><span class="g">>>> </span><span class="c">import</span> deeplabcut <span class="c">as</span> dlc
-<span class="g">>>> </span>config = dlc.create_new_project(
-<span class="g">... </span>    <span class="o">'ProjectName'</span>, <span class="o">'Experimenter'</span>,
-<span class="g">... </span>    [<span class="o">'/data/videos/'</span>])</div>
-    <div class="info info-tip">✅ Project Managerは <strong>作成→抽出→ラベリング→訓練→分析</strong> の全工程を1つのウィンドウで管理。</div>
-  </div>
-</div>
-
-<div class="step">
-  <div class="step-head"><div class="step-num">3</div><h3>フレームを抽出</h3><span class="step-tag tag-gui">GUI</span></div>
-  <div class="step-body">
-    <p><strong>k-meansクラスタリング</strong>で代表的なフレームを自動抽出。1動画あたり20〜50フレーム推奨。</p>
-    <div class="terminal"><span class="g">>>> </span>dlc.extract_frames(config, mode=<span class="o">'automatic'</span>,
-<span class="g">... </span>    algo=<span class="o">'kmeans'</span>, crop=<span class="c">False</span>)</div>
-  </div>
-</div>
-
-<div class="step">
-  <div class="step-head"><div class="step-num">4</div><h3>キーポイントをラベリング</h3><span class="step-tag tag-gui">GUI</span></div>
-  <div class="step-body">
-    <p><strong>Label Frames</strong>タブをクリックし、<strong>napariラベリングGUI</strong>を起動。右クリックで点を配置。<kbd>Ctrl+S</kbd>で保存＆次フレーム。</p>
-    <div class="screenshot">
-      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span>🐭 napari-DLC Labeling GUI</span></div>
-      <img src="https://www.fabriziomusacchio.com/teaching/teaching_assessing_animal_behavior/images/dlc_06_label_frames_with_napari.png" alt="napari labeling GUI" loading="lazy" onerror="this.style.display='none'">
+    <div class="os-content active" data-os="win">
+      <table>
+        <tr><th>手順</th><th>操作</th></tr>
+        <tr><td>① Anaconda</td><td><a href="https://www.anaconda.com/download/">Anaconda for Windows</a> を管理者権限で実行</td></tr>
+        <tr><td>② Git</td><td><a href="https://gitforwindows.org/">Git for Windows</a> をインストール</td></tr>
+        <tr><td>③ GPU (任意)</td><td>NVIDIA CUDA 11.8 + cuDNN 8</td></tr>
+        <tr><td>④ ターミナル</td><td><strong>Anaconda Prompt</strong> を管理者として実行</td></tr>
+      </table>
+      <div class="info info-warn">⚠️ Windows: TensorFlow ≤ 2.10。<strong>WSL2</strong> または <strong>PyTorch</strong> エンジンを推奨。</div>
     </div>
-    <div class="info info-warn">⚠️ <strong>ラベルの質＝モデルの上限</strong>。キーポイントの抜けは精度低下の原因に。</div>
-  </div>
-</div>
-
-<div class="step">
-  <div class="step-head"><div class="step-num">5</div><h3>ラベルを確認</h3><span class="step-tag tag-both">GUI + CLI</span></div>
-  <div class="step-body">
-    <p><code>check_labels</code>で全ラベリング済みフレームのPDFを生成し、目視確認。</p>
-    <div class="terminal"><span class="g">>>> </span>dlc.check_labels(config)</div>
-  </div>
-</div>
-
-<div class="step">
-  <div class="step-head"><div class="step-num">6</div><h3>訓練データセットを作成</h3><span class="step-tag tag-gui">GUI</span></div>
-  <div class="step-body">
-    <p><strong>Create Training Dataset</strong>タブ。ネットワーク（ResNet-50推奨）と拡張方式（imgaug）を選択。</p>
-    <div class="screenshot">
-      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span>🐭 Create Training Dataset — GUI</span></div>
-      <img src="https://www.fabriziomusacchio.com/teaching/teaching_assessing_animal_behavior/images/dlc_07_create_training_dataset.png" alt="Create training dataset GUI" loading="lazy" onerror="this.style.display='none'">
+    <div class="os-content" data-os="mac">
+      <table>
+        <tr><th>手順</th><th>操作</th></tr>
+        <tr><td>① Miniconda</td><td><code>wget https://repo.anaconda.com/miniconda/Miniconda3-latest-MacOSX-arm64.sh</code></td></tr>
+        <tr><td>② GPU</td><td>Apple M-chip MPS 自動対応</td></tr>
+      </table>
     </div>
-    <div class="terminal"><span class="g">>>> </span>dlc.create_training_dataset(config, augmenter_type=<span class="o">'imgaug'</span>)</div>
+    <div class="os-content" data-os="linux">
+      <table>
+        <tr><th>手順</th><th>操作</th></tr>
+        <tr><td>① Anaconda</td><td><code>wget https://repo.anaconda.com/archive/Anaconda3-latest-Linux-x86_64.sh</code></td></tr>
+        <tr><td>② GPU</td><td><code>sudo apt install nvidia-driver-535</code></td></tr>
+      </table>
+    </div>
   </div>
 </div>
 
 <div class="step">
-  <div class="step-head"><div class="step-num">7</div><h3>ネットワークを訓練</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-head"><div class="step-num">1</div><h3>DeepLabCut 2.3.11 インストール</h3><span class="step-tag tag-cli">CLI</span></div>
   <div class="step-body">
-    <p><strong>Train Network</strong>タブ。反復回数（200k〜1M）を設定。中間スナップショット保存を推奨。</p>
+    <div class="os-tabs">
+      <button class="os-tab active" onclick="switchOS(event,'os-ja-1','win')">🪟 Windows</button>
+      <button class="os-tab" onclick="switchOS(event,'os-ja-1','mac')">🍎 macOS</button>
+      <button class="os-tab" onclick="switchOS(event,'os-ja-1','linux')">🐧 Ubuntu</button>
+    </div>
+    <div class="os-content active" data-os="win">
+      <div class="terminal"><span class="d">:: Windows Anaconda Prompt (管理者)</span>
+<span class="g">></span> conda create -n DEEPLABCUT python=3.10 -y
+<span class="g">></span> <span class="c">activate</span> DEEPLABCUT
+<span class="g">(DEEPLABCUT) ></span> pip install --pre "deeplabcut[gui,tf]"</div>
+    </div>
+    <div class="os-content" data-os="mac">
+      <div class="terminal"><span class="g">$</span> conda create -n DEEPLABCUT python=3.12 -y
+<span class="g">$</span> conda activate DEEPLABCUT
+<span class="g">$</span> pip install --pre "deeplabcut[gui]"</div>
+    </div>
+    <div class="os-content" data-os="linux">
+      <div class="terminal"><span class="g">$</span> conda create -n DEEPLABCUT python=3.10 -y && conda activate DEEPLABCUT
+<span class="g">$</span> pip install "tensorflow==2.12" torch torchvision --index-url https://download.pytorch.org/whl/cu118
+<span class="g">$</span> pip install --pre "deeplabcut[gui]"</div>
+    </div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="step-num">2</div><h3>プロジェクト作成 + config.yaml 編集</h3><span class="step-tag tag-gui">GUI</span><span class="step-tag tag-edit" style="margin-left:6px;">編集</span></div>
+  <div class="step-body">
+    <p><strong>Project Manager GUI</strong> を起動、プロジェクト作成後<strong>すぐに config.yaml を編集</strong>。</p>
+    <div class="screenshot">
+      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span class="ss-title">🐭 DLC Project Manager</span></div>
+      <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/07ae2633-dc3e-4b6d-beec-27c08d9f8531/ezgif.com-gif-maker+(4).gif?format=2500w" alt="Project Manager" loading="lazy">
+    </div>
+    <div class="yaml-block"><span class="k">bodyparts:</span>
+<span class="hl">- tongue_tip, tongue_blade, tongue_body ...</span>
+<span class="k">numframes2pick:</span> <span class="hl">40   </span><span class="cm"># 1動画40枚 × 12動画 = 480枚</span>
+<span class="k">TrainingFraction:</span> [<span class="hl">0.95</span>]</div>
+    <table>
+      <tr><th>パラメータ</th><th>推奨値</th></tr>
+      <tr><td><code>bodyparts</code></td><td>10-30点</td></tr>
+      <tr><td><code>numframes2pick</code></td><td><span class="highlight">40-50</span></td></tr>
+      <tr><td><code>TrainingFraction</code></td><td><code>[0.95]</code></td></tr>
+    </table>
+    <div class="info info-tip">✅ 400フレーム = 12動画×40枚 or 8動画×50枚</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="step-num">3</div><h3>フレーム抽出</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body"><p><strong>Extract Frames</strong> → k-means → 480フレーム抽出。</p></div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="step-num">4</div><h3>キーポイントラベリング</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body">
+    <p><strong>Label Frames</strong> → napari GUI。右クリックで点を配置。<kbd>Ctrl+S</kbd>。</p>
+    <div class="screenshot">
+      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span class="ss-title">🐭 napari-DLC</span></div>
+      <img src="https://www.fabriziomusacchio.com/teaching/teaching_assessing_animal_behavior/images/dlc_06_label_frames_with_napari.png" alt="napari" loading="lazy">
+    </div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="step-num">5</div><h3>ラベル確認</h3><span class="step-tag tag-cli">CLI</span></div>
+  <div class="step-body"><div class="terminal"><span class="g">>>> </span>dlc.check_labels(config)</div></div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="step-num">6</div><h3>訓練データセット作成</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body">
+    <p><strong>ResNet-101</strong> + <strong>imgaug</strong>。480枚、95/5分割。</p>
+    <div class="screenshot">
+      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span class="ss-title">🐭 Create Training Dataset</span></div>
+      <img src="https://www.fabriziomusacchio.com/teaching/teaching_assessing_animal_behavior/images/dlc_07_create_training_dataset.png" alt="Dataset" loading="lazy">
+    </div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="step-num">7</div><h3>訓練（100万反復）</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body">
+    <p><span class="highlight">maxiters=1,000,000</span>、<span class="highlight">saveiters=50,000</span>。RTX 4090 で約22時間。</p>
     <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/1717779598041-DC8UJA2NXJXG65ZWJH1O/training-terminal.png?format=500w" alt="Training" style="max-width:100%;border-radius:8px;margin:12px 0;" loading="lazy">
-    <div class="terminal"><span class="g">>>> </span>dlc.train_network(config, maxiters=<span class="c">200000</span>, saveiters=<span class="c">20000</span>)</div>
-    <div class="info info-warn">⏱ GPUで約4〜5時間（200k反復、ResNet-50）。</div>
+    <table>
+      <tr><th>反復回数</th><th>RTX 4090</th><th>予想Loss</th></tr>
+      <tr><td>20万</td><td>~4.5h</td><td>~1.8</td></tr>
+      <tr><td><strong>100万</strong></td><td><strong>~22h</strong></td><td><strong>~1.1</strong></td></tr>
+    </table>
   </div>
 </div>
 
 <div class="step">
-  <div class="step-head"><div class="step-num">8</div><h3>モデルを評価</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-head"><div class="step-num">8</div><h3>評価</h3><span class="step-tag tag-gui">GUI</span></div>
   <div class="step-body">
-    <p><strong>Evaluate Network</strong>タブ。誤差曲線とピクセル誤差分布を確認。</p>
-    <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/1717779617667-0RLTM9DVRALN9YIKSHJZ/combined-evaluation-results.png?format=750w" alt="Evaluation" style="max-width:100%;border-radius:8px;margin:12px 0;" loading="lazy">
-    <div class="terminal"><span class="g">>>> </span>dlc.evaluate_network(config, plotting=<span class="c">True</span>)</div>
+    <p>20個のスナップショットを比較し最適モデルを選択。</p>
+    <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/1717779617667-0RLTM9DVRALN9YIKSHJZ/combined-evaluation-results.png?format=750w" alt="Eval" style="max-width:100%;border-radius:8px;" loading="lazy">
   </div>
 </div>
 
 <div class="step">
-  <div class="step-head"><div class="step-num">9</div><h3>新しい動画を分析</h3><span class="step-tag tag-gui">GUI</span></div>
-  <div class="step-body">
-    <p><strong>Analyze Videos</strong>タブ。スナップショットを選択し、バッチ処理。CSVに(x, y, likelihood)を出力。</p>
-    <div class="terminal"><span class="g">>>> </span>dlc.analyze_videos(config,
-<span class="g">... </span>    [<span class="o">'/data/new_video.mp4'</span>], save_as_csv=<span class="c">True</span>)</div>
-  </div>
+  <div class="step-head"><div class="step-num">9</div><h3>動画分析</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body"><div class="terminal"><span class="g">>>> </span>dlc.analyze_videos(config, [<span class="o">'video.mp4'</span>], save_as_csv=<span class="c">True</span>)</div></div>
 </div>
 
 <div class="step">
-  <div class="step-head"><div class="step-num">10</div><h3>可視化と精錬</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-head"><div class="step-num">10</div><h3>反復精錬ループ</h3><span class="step-tag tag-gui">GUI</span></div>
   <div class="step-body">
-    <p>ラベル付き動画を生成。外れ値フレームを抽出→修正→マージ→再訓練で精度向上。</p>
-    <div class="terminal"><span class="g">>>> </span>dlc.create_labeled_video(config, [<span class="o">'/data/new_video.mp4'</span>])
-<span class="g">>>> </span>dlc.extract_outlier_frames(config, [<span class="o">'/data/new_video.mp4'</span>])
-<span class="g">>>> </span>dlc.merge_datasets(config)  <span class="d"># そして再訓練！</span></div>
-    <div class="info info-tip">🔄 <strong>反復精錬</strong>：分析→外れ値→修正→マージ→再訓練。通常2〜3ラウンドで最適。</div>
+    <p>分析→外れ値→修正→マージ→再訓練。2-3ラウンド。</p>
+    <div class="terminal"><span class="g">>>> </span>dlc.create_labeled_video(config, [<span class="o">'video.mp4'</span>], filtered=<span class="c">True</span>)
+<span class="g">>>> </span>dlc.extract_outlier_frames(config, [<span class="o">'video.mp4'</span>], outlieralgorithm=<span class="o">'jump'</span>)
+<span class="g">>>> </span>dlc.merge_datasets(config)
+<span class="g">>>> </span>dlc.train_network(config, maxiters=<span class="c">1000000</span>)</div>
   </div>
 </div>
 
@@ -630,8 +924,9 @@ Done! 3m 12s</span></div>
 </div>
 
 <div class="footer">
-  <p>Based on <a href="https://github.com/DeepLabCut/DeepLabCut">DeepLabCut 2.3.11</a> official documentation · Mathis et al. (2018) <i>Nature Neuroscience</i></p>
-  <p style="margin-top:4px;">Screenshots from DeepLabCut official docs, Fabrizio Musacchio's tutorial, and DeepWiki</p>
+  <p>Based on <a href="https://github.com/DeepLabCut/DeepLabCut">DeepLabCut 2.3.11</a> official docs · Mathis et al. (2018) <i>Nature Neuroscience</i></p>
+  <p>Screenshots: DLC official · Fabrizio Musacchio · DeepWiki</p>
+  <p style="font-size:0.72rem;margin-top:8px;opacity:0.6;">Windows · macOS · Ubuntu | 100万 iteration training | 400+ frames | config.yaml parameter guide</p>
 </div>
 
 <script>
@@ -641,7 +936,14 @@ function switchLang(lang) {
   document.getElementById(lang).classList.add('active');
   event.target.classList.add('active');
 }
-</script>
 
+function switchOS(event, prefix, os) {
+  const parent = event.target.parentElement.parentElement;
+  parent.querySelectorAll('.os-tab').forEach(t => t.classList.remove('active'));
+  parent.querySelectorAll('.os-content').forEach(c => c.classList.remove('active'));
+  event.target.classList.add('active');
+  parent.querySelector(`.os-content[data-os="${os}"]`).classList.add('active');
+}
+</script>
 </body>
 </html>
