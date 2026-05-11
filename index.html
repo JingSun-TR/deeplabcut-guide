@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeepLabCut 训练步骤 — Multilingual Guide</title>
+<style>
+  :root {
+    --bg: #fff; --text: #171717; --muted: #666; --border: #ebebeb;
+    --accent: #00a86b; --accent-bg: #e6f7f0; --code-bg: #f6f8fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    color: var(--text); background: var(--bg);
+    line-height: 1.7; font-size: 16px;
+  }
+  .container { max-width: 800px; margin: 0 auto; padding: 40px 20px 80px; }
+
+  /* Hero */
+  .hero { text-align: center; padding: 60px 0 40px; }
+  .hero h1 { font-size: 2rem; letter-spacing: -0.03em; margin-bottom: 8px; }
+  .hero p { color: var(--muted); font-size: 1.05rem; }
+
+  /* Language Tabs */
+  .tabs { display: flex; gap: 0; margin-bottom: 40px; border-bottom: 2px solid var(--border); }
+  .tab {
+    padding: 10px 24px; cursor: pointer; border: none; background: none;
+    font-size: 0.95rem; font-weight: 500; color: var(--muted);
+    border-bottom: 2px solid transparent; margin-bottom: -2px;
+    transition: all 0.15s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* Content Sections */
+  .content { display: none; }
+  .content.active { display: block; }
+
+  /* Steps */
+  .step {
+    display: flex; gap: 16px; margin-bottom: 32px;
+    padding: 20px; border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .step-num {
+    flex-shrink: 0; width: 36px; height: 36px;
+    background: var(--accent-bg); color: var(--accent);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.9rem;
+  }
+  .step-body { flex: 1; }
+  .step-body h3 { font-size: 1.05rem; margin-bottom: 4px; }
+  .step-body p { color: var(--muted); font-size: 0.92rem; margin-bottom: 8px; }
+
+  /* Code */
+  code {
+    display: block; background: var(--code-bg); padding: 10px 14px;
+    border-radius: 6px; font-size: 0.82rem; line-height: 1.5;
+    overflow-x: auto; margin: 6px 0;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+  }
+  .tip {
+    background: #fffbe6; border-left: 3px solid #f0c040;
+    padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 8px 0;
+    font-size: 0.85rem; color: #8a6d14;
+  }
+
+  /* Footer */
+  .footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 60px; }
+
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 1.5rem; }
+    .step { flex-direction: column; gap: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="hero">
+    <h1>🐭 DeepLabCut 训练流程</h1>
+    <p>从标注到追踪 · Labeling to Tracking · ラベリングからトラッキングまで</p>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchLang('zh')">🇨🇳 中文</button>
+    <button class="tab" onclick="switchLang('en')">🇬🇧 English</button>
+    <button class="tab" onclick="switchLang('ja')">🇯🇵 日本語</button>
+  </div>
+
+  <!-- ==================== 中文 ==================== -->
+  <div class="content active" id="zh">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h3>安装 DeepLabCut</h3>
+        <p>在虚拟环境中安装。推荐 GPU 环境以获得更快训练速度。</p>
+        <code>pip install deeplabcut[tf]</code>
+        <div class="tip">💡 如果 GPU 不可用，用 <code>pip install deeplabcut</code>（CPU 模式）。</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h3>创建项目</h3>
+        <p>指定项目名称、实验者姓名和视频路径。</p>
+        <code>import deeplabcut as dlc<br>
+config_path = dlc.create_new_project('TongueTracking', 'ResearcherName', ['/path/to/videos/'])</code>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h3>提取帧（用于标注）</h3>
+        <p>从视频中自动提取代表性帧。建议每个视频提取 20-50 帧。</p>
+        <code>dlc.extract_frames(config_path, mode='automatic', algo='kmeans', userfeedback=False, crop=False)</code>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <h3>标注关键点</h3>
+        <p>启动标注 GUI，手动标记每个帧上的关键点。<br>对舌头追踪，建议标注 15-30 个点沿舌面轮廓均匀分布。</p>
+        <code>dlc.label_frames(config_path)</code>
+        <div class="tip">🎯 标注质量决定模型上限。每帧标注后按 <code>Ctrl+S</code> 保存。</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <h3>检查标注质量</h3>
+        <p>可视化已标注的帧，检查是否有遗漏或错标。</p>
+        <code>dlc.check_labels(config_path)</code>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">6</div>
+      <div class="step-body">
+        <h3>创建训练数据集</h3>
+        <p>将标注数据转换为训练格式，自动划分训练/测试集。</p>
+        <code>dlc.create_training_dataset(config_path, augmenter_type='imgaug')</code>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">7</div>
+      <div class="step-body">
+        <h3>训练模型</h3>
+        <p>开始训练。默认 100 万次迭代，可提前停止。建议保存所有中间模型。</p>
+        <code>dlc.train_network(config_path, maxiters=1000000, saveiters=50000)</code>
+        <div class="tip">⏱ 单 GPU 训练通常需要 12-48 小时。</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">8</div>
+      <div class="step-body">
+        <h3>评估模型</h3>
+        <p>查看训练误差和测试误差曲线，确保模型未过拟合。</p>
+        <code>dlc.evaluate_network(config_path, plotting=True)</code>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">9</div>
+      <div class="step-body">
+        <h3>分析新视频</h3>
+        <p>用训练好的模型追踪新视频中的关键点。</p>
+        <code>dlc.analyze_videos(config_path, ['/path/to/new/videos/'], save_as_csv=True)</code>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">10</div>
+      <div class="step-body">
+        <h3>可视化追踪结果</h3>
+        <p>生成带关键点叠加的视频，直观检查追踪质量。</p>
+        <code>dlc.create_labeled_video(config_path, ['/path/to/new/videos/'])</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== English ==================== -->
+  <div class="content" id="en">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h3>Install DeepLabCut</h3>
+        <p>Install in a virtual environment. GPU recommended for faster training.</p>
+        <code>pip install deeplabcut[tf]</code>
+        <div class="tip">💡 For CPU-only: <code>pip install deeplabcut</code></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h3>Create a New Project</h3>
+        <p>Specify project name, experimenter name, and path to your videos.</p>
+        <code>import deeplabcut as dlc<br>
+config_path = dlc.create_new_project('TongueTracking', 'ResearcherName', ['/path/to/videos/'])</code>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h3>Extract Frames for Labeling</h3>
+        <p>Automatically extract representative frames. 20-50 frames per video recommended.</p>
+        <code>dlc.extract_frames(config_path, mode='automatic', algo='kmeans', userfeedback=False, crop=False)</code>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <h3>Label Keypoints</h3>
+        <p>Launch the labeling GUI and manually mark keypoints on each frame.<br>For tongue tracking: 15-30 points evenly along the tongue surface.</p>
+        <code>dlc.label_frames(config_path)</code>
+        <div class="tip">🎯 Label quality = model quality. Press <code>Ctrl+S</code> after each frame.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <h3>Check Label Quality</h3>
+        <p>Visualize labeled frames to spot missing or misplaced points.</p>
+        <code>dlc.check_labels(config_path)</code>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">6</div>
+      <div class="step-body">
+        <h3>Create Training Dataset</h3>
+        <p>Convert labels to training format with automatic train/test split.</p>
+        <code>dlc.create_training_dataset(config_path, augmenter_type='imgaug')</code>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">7</div>
+      <div class="step-body">
+        <h3>Train the Network</h3>
+        <p>Start training. Default: 1M iterations with intermediate saves.</p>
+        <code>dlc.train_network(config_path, maxiters=1000000, saveiters=50000)</code>
+        <div class="tip">⏱ Single GPU training: ~12-48 hours.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">8</div>
+      <div class="step-body">
+        <h3>Evaluate the Model</h3>
+        <p>Check training/test error curves to ensure no overfitting.</p>
+        <code>dlc.evaluate_network(config_path, plotting=True)</code>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">9</div>
+      <div class="step-body">
+        <h3>Analyze New Videos</h3>
+        <p>Track keypoints in new videos using the trained model.</p>
+        <code>dlc.analyze_videos(config_path, ['/path/to/new/videos/'], save_as_csv=True)</code>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">10</div>
+      <div class="step-body">
+        <h3>Visualize Tracking Results</h3>
+        <p>Generate labeled videos with keypoint overlays for visual inspection.</p>
+        <code>dlc.create_labeled_video(config_path, ['/path/to/new/videos/'])</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 日本語 ==================== -->
+  <div class="content" id="ja">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h3>DeepLabCut をインストール</h3>
+        <p>仮想環境にインストール。高速トレーニングにはGPU環境を推奨。</p>
+        <code>pip install deeplabcut[tf]</code>
+        <div class="tip">💡 CPUのみの場合: <code>pip install deeplabcut</code></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h3>プロジェクトを作成</h3>
+        <p>プロジェクト名、実験者名、動画のパスを指定。</p>
+        <code>import deeplabcut as dlc<br>
+config_path = dlc.create_new_project('TongueTracking', 'ResearcherName', ['/path/to/videos/'])</code>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h3>フレームを抽出（ラベリング用）</h3>
+        <p>代表的なフレームを自動抽出。1動画あたり20〜50フレーム推奨。</p>
+        <code>dlc.extract_frames(config_path, mode='automatic', algo='kmeans', userfeedback=False, crop=False)</code>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <h3>キーポイントをラベリング</h3>
+        <p>GUI を起動し、各フレームのキーポイントを手動でマーク。<br>舌の追跡では、舌表面に沿って15〜30点を均等に配置。</p>
+        <code>dlc.label_frames(config_path)</code>
+        <div class="tip">🎯 ラベルの質がモデルの上限を決める。各フレーム後 <code>Ctrl+S</code> で保存。</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <h3>ラベル品質を確認</h3>
+        <p>ラベリング済みフレームを可視化し、漏れや誤りをチェック。</p>
+        <code>dlc.check_labels(config_path)</code>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">6</div>
+      <div class="step-body">
+        <h3>訓練データセットを作成</h3>
+        <p>ラベルデータを訓練フォーマットに変換。自動で訓練/テスト分割。</p>
+        <code>dlc.create_training_dataset(config_path, augmenter_type='imgaug')</code>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">7</div>
+      <div class="step-body">
+        <h3>モデルを訓練</h3>
+        <p>訓練を開始。デフォルト100万反復。中間モデルも保存推奨。</p>
+        <code>dlc.train_network(config_path, maxiters=1000000, saveiters=50000)</code>
+        <div class="tip">⏱ シングルGPUで約12〜48時間。</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">8</div>
+      <div class="step-body">
+        <h3>モデルを評価</h3>
+        <p>訓練誤差とテスト誤差の曲線を確認し、過学習がないか検証。</p>
+        <code>dlc.evaluate_network(config_path, plotting=True)</code>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">9</div>
+      <div class="step-body">
+        <h3>新しい動画を分析</h3>
+        <p>訓練済みモデルで新規動画のキーポイントを追跡。</p>
+        <code>dlc.analyze_videos(config_path, ['/path/to/new/videos/'], save_as_csv=True)</code>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">10</div>
+      <div class="step-body">
+        <h3>追跡結果を可視化</h3>
+        <p>キーポイントを重畳した動画を生成し、追跡品質を目視確認。</p>
+        <code>dlc.create_labeled_video(config_path, ['/path/to/new/videos/'])</code>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">DeepLabCut Training Guide · Mathis et al. (2018) Nature Neuroscience</div>
+</div>
+
+<script>
+function switchLang(lang) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+  document.getElementById(lang).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
