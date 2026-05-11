@@ -3,942 +3,635 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DeepLabCut 训练步骤 — Multilingual Guide</title>
+<title>DeepLabCut 2.3 训练完整指南</title>
 <style>
   :root {
-    --bg: #fff; --text: #171717; --muted: #666; --border: #ebebeb;
-    --accent: #00a86b; --accent-bg: #e6f7f0; --code-bg: #1e1e1e;
-    --tip-bg: #fffbe6; --tip-border: #f0c040; --tip-text: #8a6d14;
+    --bg: #fafbfc; --card-bg: #fff; --text: #1a1a2e; --muted: #555;
+    --border: #e1e4e8; --accent: #6c5ce7; --accent-bg: #f0edff;
+    --code-bg: #1e1e2e; --green: #00c853; --orange: #ff9100;
+    --step-complete: #e8f5e9; --step-active: #e3f2fd;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: system-ui, -apple-system, sans-serif;
-    color: var(--text); background: var(--bg);
-    line-height: 1.7; font-size: 16px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.7; font-size: 15px;
   }
-  .container { max-width: 860px; margin: 0 auto; padding: 40px 20px 80px; }
 
-  /* Hero */
-  .hero { text-align: center; padding: 60px 0 40px; }
-  .hero h1 { font-size: 2rem; letter-spacing: -0.03em; margin-bottom: 8px; }
-  .hero p { color: var(--muted); font-size: 1.05rem; }
+  /* --- Hero --- */
+  .hero {
+    background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+    color: #fff; text-align: center; padding: 72px 20px 56px;
+  }
+  .hero h1 { font-size: 2.2rem; font-weight: 700; letter-spacing: -0.03em; }
+  .hero p { font-size: 1.05rem; opacity: 0.9; margin-top: 8px; max-width: 600px; margin-left: auto; margin-right: auto; }
+  .hero .badge {
+    display: inline-block; margin-top: 16px; padding: 4px 16px;
+    background: rgba(255,255,255,0.2); border-radius: 20px;
+    font-size: 0.82rem; letter-spacing: 0.03em;
+  }
 
-  /* Tabs */
-  .tabs { display: flex; gap: 0; margin-bottom: 40px; border-bottom: 2px solid var(--border); }
+  /* --- Tabs --- */
+  .tabs-wrap { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+  .tabs { max-width: 900px; margin: 0 auto; display: flex; gap: 0; overflow-x: auto; }
   .tab {
-    padding: 10px 24px; cursor: pointer; border: none; background: none;
-    font-size: 0.95rem; font-weight: 500; color: var(--muted);
-    border-bottom: 2px solid transparent; margin-bottom: -2px;
+    padding: 14px 22px; cursor: pointer; border: none; background: none;
+    font-size: 0.9rem; font-weight: 500; color: var(--muted);
+    border-bottom: 3px solid transparent; white-space: nowrap;
     transition: all 0.15s;
   }
-  .tab:hover { color: var(--text); }
+  .tab:hover { color: var(--accent); }
   .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* --- Content --- */
   .content { display: none; }
   .content.active { display: block; }
+  .main { max-width: 900px; margin: 0 auto; padding: 40px 20px 80px; }
 
-  /* Step */
+  /* --- Step --- */
   .step {
-    margin-bottom: 40px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    overflow: hidden;
+    margin-bottom: 48px; background: var(--card-bg);
+    border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
   }
-  .step-header {
+  .step-head {
     display: flex; align-items: center; gap: 14px;
-    padding: 18px 20px; background: #fafafa;
+    padding: 20px 24px; background: #f8f9fa;
     border-bottom: 1px solid var(--border);
   }
   .step-num {
-    flex-shrink: 0; width: 34px; height: 34px;
-    background: var(--accent-bg); color: var(--accent);
-    border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    font-weight: 700; font-size: 0.85rem;
+    width: 40px; height: 40px; flex-shrink: 0;
+    background: var(--accent); color: #fff; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 1rem;
   }
-  .step-header h3 { font-size: 1rem; font-weight: 600; }
-  .step-body { padding: 18px 20px; }
-  .step-body p { color: var(--muted); font-size: 0.9rem; margin-bottom: 10px; }
+  .step-head h3 { font-size: 1.08rem; font-weight: 600; flex: 1; }
+  .step-tag {
+    font-size: 0.7rem; font-weight: 600; padding: 3px 10px;
+    border-radius: 12px; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .tag-gui { background: #e8f5e9; color: #2e7d32; }
+  .tag-cli { background: #fff3e0; color: #e65100; }
+  .tag-both { background: #e3f2fd; color: #1565c0; }
 
-  /* Screenshot container */
+  .step-body { padding: 24px; }
+  .step-body > p { color: var(--muted); margin-bottom: 16px; font-size: 0.92rem; }
+
+  /* Screenshot */
   .screenshot {
-    margin: 10px 0 14px;
-    border-radius: 8px;
-    overflow: hidden;
-    border: 1px solid #333;
-    background: var(--code-bg);
+    margin: 16px 0; border: 1px solid #333; border-radius: 8px; overflow: hidden;
   }
-  .screenshot-title {
+  .screenshot img { width: 100%; display: block; }
+  .ss-bar {
     display: flex; align-items: center; gap: 8px;
-    padding: 8px 14px; background: #2d2d2d;
-    border-bottom: 1px solid #444;
+    padding: 8px 14px; background: #2d2d3d;
   }
-  .screenshot-dot { width: 10px; height: 10px; border-radius: 50%; }
-  .screenshot-dot.r { background: #ff5f56; } .screenshot-dot.y { background: #ffbd2e; } .screenshot-dot.g { background: #27c93f; }
-  .screenshot-title span { color: #999; font-size: 0.72rem; }
-  .screenshot-body {
-    padding: 14px 16px;
-    font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
-    font-size: 0.78rem; line-height: 1.55; color: #d4d4d4;
-    overflow-x: auto;
-    white-space: pre-wrap;
-  }
-  .screenshot-body .green { color: #6a9955; }
-  .screenshot-body .cyan { color: #4ec9b0; }
-  .screenshot-body .yellow { color: #dcdcaa; }
-  .screenshot-body .blue { color: #569cd6; }
-  .screenshot-body .orange { color: #ce9178; }
-  .screenshot-body .white { color: #e0e0e0; }
-  .screenshot-body .dim { color: #808080; }
-  .screenshot-body .bold { color: #fff; font-weight: 600; }
-  .screenshot-body .prompt { color: #6a9955; }
+  .ss-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .ss-dot.r { background: #ff5f56; } .ss-dot.y { background: #ffbd2e; } .ss-dot.g { background: #27c93f; }
+  .ss-bar span { color: #aaa; font-size: 0.72rem; flex: 1; }
 
-  /* GUI mock */
-  .gui-mock {
-    background: #f0f0f5; border: 1px solid #d0d0d8; border-radius: 8px;
-    margin: 10px 0 14px; overflow: hidden;
+  /* Terminal */
+  .terminal {
+    background: var(--code-bg); color: #cdd6f4; padding: 18px 20px;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.78rem; line-height: 1.6; border-radius: 8px;
+    overflow-x: auto; margin: 16px 0; white-space: pre-wrap;
   }
-  .gui-mock-head {
-    padding: 8px 14px; background: #e0e0e8;
-    font-size: 0.78rem; color: #555;
-    display: flex; justify-content: space-between;
-  }
-  .gui-mock-body {
-    padding: 16px; background: #2a2a2e;
-    position: relative; min-height: 120px;
-  }
-  .gui-mock-body .canvas-area {
-    width: 100%; height: 200px;
-    background: #1a1a1e;
-    border-radius: 4px;
-    position: relative;
-  }
-  .gui-mock-body .point {
-    position: absolute; width: 8px; height: 8px;
-    background: #00ff88; border-radius: 50%;
-    transform: translate(-50%, -50%);
-    box-shadow: 0 0 6px rgba(0,255,136,0.5);
-  }
-  .gui-mock-body .point-num {
-    position: absolute;
-    color: #00ff88; font-size: 9px; font-family: monospace;
-    transform: translate(-50%, -140%);
-  }
-  .gui-mock-body .crosshair { stroke: rgba(0,255,136,0.2); stroke-width: 1; fill: none; }
+  .terminal .g { color: #a6e3a1; } .terminal .c { color: #89b4fa; }
+  .terminal .y { color: #f9e2af; } .terminal .o { color: #fab387; }
+  .terminal .d { color: #6c7086; } .terminal .w { color: #cdd6f4; }
+  .terminal .m { color: #cba6f7; }
 
-  .tip {
-    background: var(--tip-bg); border-left: 3px solid var(--tip-border);
-    padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 8px 0;
-    font-size: 0.85rem; color: var(--tip-text);
+  /* Info boxes */
+  .info { padding: 14px 18px; border-radius: 8px; margin: 12px 0; font-size: 0.88rem; }
+  .info-tip { background: #e8f5e9; border-left: 3px solid #4caf50; color: #2e7d32; }
+  .info-warn { background: #fff3e0; border-left: 3px solid #ff9800; color: #e65100; }
+  .info-note { background: #e3f2fd; border-left: 3px solid #2196f3; color: #1565c0; }
+  .info code { background: rgba(0,0,0,0.08); padding: 1px 6px; border-radius: 3px; font-size: 0.85em; }
+
+  /* Two columns */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+  @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* Keybinding */
+  kbd {
+    background: #f1f3f5; border: 1px solid #ced4da; border-radius: 4px;
+    padding: 1px 7px; font-size: 0.82em; font-family: inherit;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.08);
   }
 
-  /* Output plot mock */
-  .plot-mock {
-    margin: 10px 0 14px;
-    background: #fff; border: 1px solid #e0e0e0;
-    border-radius: 8px; padding: 16px;
-    text-align: center;
-  }
-  .plot-mock-title {
-    font-size: 0.82rem; color: #555; margin-bottom: 10px;
-  }
-  .plot-mock svg { max-width: 100%; }
+  .footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 40px 20px; border-top: 1px solid var(--border); }
 
-  .footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--border); }
-
-  @media (max-width: 600px) {
-    .hero h1 { font-size: 1.4rem; }
-    .step-header { padding: 14px 16px; }
-    .step-body { padding: 14px 16px; }
-    .screenshot-body { font-size: 0.7rem; padding: 10px 12px; }
-  }
+  /* Comparison table */
+  .tbl { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.88rem; }
+  .tbl th { background: #f8f9fa; border-bottom: 2px solid var(--border); padding: 10px 14px; text-align: left; font-weight: 600; }
+  .tbl td { border-bottom: 1px solid var(--border); padding: 10px 14px; }
+  .tbl tr:hover { background: #fafbfc; }
 </style>
 </head>
 <body>
 
-<div class="container">
-  <div class="hero">
-    <h1>🐭 DeepLabCut 训练流程</h1>
-    <p>从标注到追踪 · Labeling to Tracking · ラベリングからトラッキングまで</p>
-  </div>
+<div class="hero">
+  <h1>🐭 DeepLabCut 2.3 训练完整指南</h1>
+  <p>基于官方文档 & DeepWiki · 从零到追踪 · 十步详解</p>
+  <div class="badge">v2.3.11 · napari GUI · ResNet / PyTorch</div>
+</div>
 
+<div class="tabs-wrap">
   <div class="tabs">
     <button class="tab active" onclick="switchLang('zh')">🇨🇳 中文</button>
     <button class="tab" onclick="switchLang('en')">🇬🇧 English</button>
     <button class="tab" onclick="switchLang('ja')">🇯🇵 日本語</button>
   </div>
+</div>
 
-  <!-- ==================== 中文 ==================== -->
-  <div class="content active" id="zh">
+<!-- ==================== 中文 ==================== -->
+<div class="content active" id="zh">
+<div class="main">
 
-    <!-- Step 1 -->
-    <div class="step">
-      <div class="step-header"><div class="step-num">1</div><h3>安装 DeepLabCut</h3></div>
-      <div class="step-body">
-        <p>在虚拟环境中安装。推荐 GPU 环境以获得更快训练速度（TensorFlow 约 2GB）。</p>
-        <div class="screenshot">
-          <div class="screenshot-title">
-            <div class="screenshot-dot r"></div><div class="screenshot-dot y"></div><div class="screenshot-dot g"></div>
-            <span>Terminal — pip install</span>
-          </div>
-          <div class="screenshot-body"><span class="prompt">$ </span><span class="cyan">pip install deeplabcut[tf]</span>
-<span class="dim">Collecting deeplabcut[tf]</span>
-<span class="dim">  Downloading deeplabcut-2.3.10-py3-none-any.whl (3.2 MB)</span>
-<span class="dim">Collecting tensorflow>=2.9.0</span>
-<span class="dim">  Downloading tensorflow-2.15.0-cp310-cp310-linux_x86_64.whl (598 MB)</span>
-<span class="dim">...</span>
-<span class="green">Successfully installed deeplabcut-2.3.10 tensorflow-2.15.0 ...</span></div>
-        </div>
-        <div class="tip">💡 CPU 模式：<code>pip install deeplabcut</code>（不需要 GPU/CUDA）</div>
+<!-- Step 1 -->
+<div class="step">
+  <div class="step-head">
+    <div class="step-num">1</div>
+    <h3>安装 DeepLabCut</h3>
+    <span class="step-tag tag-cli">CLI</span>
+  </div>
+  <div class="step-body">
+    <p>在虚拟环境（<code>conda</code> 或 <code>venv</code>）中安装。推荐 Python 3.10 + TensorFlow 2.12。</p>
+    <div class="terminal"><span class="d"># 创建 conda 环境</span>
+<span class="g">$</span> conda create -n dlc python=3.10 -y
+<span class="g">$</span> conda activate dlc
+
+<span class="d"># 安装 DeepLabCut (TensorFlow 引擎)</span>
+<span class="g">$</span> pip install "deeplabcut[tf]"
+
+<span class="d"># 验证安装</span>
+<span class="g">$</span> python -c "import deeplabcut; print(deeplabcut.__version__)"
+<span class="c">2.3.11</span></div>
+<div class="two-col">
+  <div class="info info-note">💡 <strong>PyTorch 引擎</strong>（DLC 3.0）：<code>pip install "deeplabcut[torch]"</code></div>
+  <div class="info info-warn">⚠️ <strong>Windows</strong>：TensorFlow ≤ 2.10。建议用 WSL2 或 PyTorch 引擎。</div>
+</div>
+  </div>
+</div>
+
+<!-- Step 2 -->
+<div class="step">
+  <div class="step-head">
+    <div class="step-num">2</div>
+    <h3>创建项目</h3>
+    <span class="step-tag tag-gui">GUI</span>
+  </div>
+  <div class="step-body">
+    <p>启动 <strong>Project Manager GUI</strong>。指定项目名、实验者和视频路径。DeepLabCut 自动生成完整的目录结构。</p>
+    <div class="screenshot">
+      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span>🐭 DeepLabCut Project Manager — GUI</span></div>
+      <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/07ae2633-dc3e-4b6d-beec-27c08d9f8531/ezgif.com-gif-maker+(4).gif?format=2500w" alt="DLC Project Manager GUI" loading="lazy" onerror="this.style.display='none'">
+    </div>
+    <div class="terminal"><span class="d"># 或通过 Python 创建</span>
+<span class="g">>>> </span><span class="c">import</span> deeplabcut <span class="c">as</span> dlc
+<span class="g">>>> </span>config = dlc.create_new_project(
+<span class="g">... </span>    <span class="o">'TongueTracking'</span>,
+<span class="g">... </span>    <span class="o">'ResearcherName'</span>,
+<span class="g">... </span>    [<span class="o">'/data/videos/'</span>]
+<span class="g">... </span>)
+<span class="d">→ config.yaml 已生成，包含所有项目设置</span></div>
+    <div class="info info-tip">✅ 项目管理器的一体化界面可以在一个窗口内完成 <strong>项目创建 → 帧提取 → 标注 → 训练 → 分析</strong> 全流程。</div>
+  </div>
+</div>
+
+<!-- Step 3 -->
+<div class="step">
+  <div class="step-head">
+    <div class="step-num">3</div>
+    <h3>提取帧（用于标注）</h3>
+    <span class="step-tag tag-gui">GUI</span>
+  </div>
+  <div class="step-body">
+    <p>从视频中自动提取代表性帧。使用 <strong>k-means 聚类</strong>按视觉差异挑选帧，确保覆盖所有姿态变化。也可以手动模式按固定间隔提取。</p>
+    <div class="two-col">
+      <div>
+        <div class="info info-note"><strong>k-means 模式</strong>（推荐）：按帧的内容差异聚类，从每个簇中采样。保证覆盖所有姿态。</div>
+      </div>
+      <div>
+        <div class="info info-note"><strong>uniform 模式</strong>：等间隔提取。适合动作变化均匀的视频。</div>
       </div>
     </div>
+    <div class="terminal"><span class="d"># 程序化调用</span>
+<span class="g">>>> </span>dlc.extract_frames(config, mode=<span class="o">'automatic'</span>,
+<span class="g">... </span>    algo=<span class="o">'kmeans'</span>, crop=<span class="c">False</span>)
 
-    <!-- Step 2 -->
-    <div class="step">
-      <div class="step-header"><div class="step-num">2</div><h3>创建项目</h3></div>
-      <div class="step-body">
-        <p>指定项目名称、实验者姓名和视频路径。DeepLabCut 会自动生成完整的项目目录结构。</p>
-        <div class="screenshot">
-          <div class="screenshot-title">
-            <div class="screenshot-dot r"></div><div class="screenshot-dot y"></div><div class="screenshot-dot g"></div>
-            <span>Python — create_new_project</span>
-          </div>
-          <div class="screenshot-body"><span class="prompt">>>> </span><span class="blue">import</span> <span class="cyan">deeplabcut</span> <span class="blue">as</span> <span class="cyan">dlc</span>
-<span class="prompt">>>> </span><span class="yellow">config_path</span> = dlc.create_new_project(
-<span class="prompt">... </span>    <span class="orange">'TongueTracking'</span>, <span class="orange">'ResearcherName'</span>,
-<span class="prompt">... </span>    [<span class="orange">'/data/ultrasound_videos/'</span>]
-<span class="prompt">... </span>)
-<span class="dim">Created project: TongueTracking-ResearcherName-2026-01-01</span>
-<span class="dim">Project path: /home/user/TongueTracking-ResearcherName-2026-01-01</span>
-<span class="dim">Config file:  /home/user/.../config.yaml</span>
-<span class="green">✓ Project created successfully!</span></div>
-        </div>
-      </div>
+<span class="d">Analyzing: subject_001.mp4
+  Extracting 30 frames via k-means...
+  → labeled-data/subject_001/img00042.png
+  → labeled-data/subject_001/img00158.png
+  ... (30 frames total)</span></div>
+    <div class="info info-tip">🎯 建议每个视频提取 <strong>20-50 帧</strong>。太少覆盖不全，太多标注太累。</div>
+  </div>
+</div>
+
+<!-- Step 4 -->
+<div class="step">
+  <div class="step-head">
+    <div class="step-num">4</div>
+    <h3>标注关键点（Labeling）</h3>
+    <span class="step-tag tag-gui">GUI</span>
+  </div>
+  <div class="step-body">
+    <p>点击 <strong>Label Frames</strong> 标签，启动 <strong>napari 标注界面</strong>。右键点击关键点位置，按 <kbd>Ctrl+S</kbd> 保存并跳到下一帧。</p>
+    <div class="screenshot">
+      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span>🐭 napari-DLC Labeling GUI</span></div>
+      <img src="https://www.fabriziomusacchio.com/teaching/teaching_assessing_animal_behavior/images/dlc_06_label_frames_with_napari.png" alt="napari labeling GUI" loading="lazy" onerror="this.style.display='none'">
     </div>
-
-    <!-- Step 3 -->
-    <div class="step">
-      <div class="step-header"><div class="step-num">3</div><h3>提取帧（用于标注）</h3></div>
-      <div class="step-body">
-        <p>从视频中自动提取代表性帧。k-means 算法按视觉差异聚类，确保覆盖所有姿态变化。</p>
-        <div class="screenshot">
-          <div class="screenshot-title">
-            <div class="screenshot-dot r"></div><div class="screenshot-dot y"></div><div class="screenshot-dot g"></div>
-            <span>Terminal — extract_frames</span>
-          </div>
-          <div class="screenshot-body"><span class="prompt">>>> </span>dlc.extract_frames(config_path,
-<span class="prompt">... </span>    mode=<span class="orange">'automatic'</span>, algo=<span class="orange">'kmeans'</span>,
-<span class="prompt">... </span>    userfeedback=<span class="blue">False</span>, crop=<span class="blue">False</span>)
-<span class="dim">Analyzing video: subject_001_task01.mp4</span>
-<span class="dim">  Duration: 120s | 7200 frames total</span>
-<span class="dim">  Extracting 30 frames via k-means clustering...</span>
-<span class="dim">  ✓ Extracted 30 frames → labeled-data/subject_001_task01/</span>
-<span class="dim">Analyzing video: subject_001_task02.mp4</span>
-<span class="dim">  Duration: 90s  | 5400 frames total</span>
-<span class="dim">  Extracting 25 frames via k-means clustering...</span>
-<span class="dim">  ✓ Extracted 25 frames → labeled-data/subject_001_task02/</span>
-<span class="green">✓ All videos processed. 55 frames ready for labeling.</span></div>
-        </div>
-        <div class="tip">🎯 每个视频 20-50 帧就够。太少覆盖不全，太多标注太累。</div>
-      </div>
-    </div>
-
-    <!-- Step 4 -->
-    <div class="step">
-      <div class="step-header"><div class="step-num">4</div><h3>标注关键点</h3></div>
-      <div class="step-body">
-        <p>启动标注 GUI，手动标记每个帧上的关键点。舌头追踪建议沿舌面轮廓均匀标记 15-30 个点。</p>
-        <div class="gui-mock">
-          <div class="gui-mock-head">
-            <span>🐭 DeepLabCut — Labeling GUI</span>
-            <span style="font-size:0.7rem;">Frame: 12/30 | Subject_001</span>
-          </div>
-          <div class="gui-mock-body">
-            <svg viewBox="0 0 600 200" style="width:100%;height:200px;">
-              <!-- Ultrasound-like background -->
-              <rect width="600" height="200" fill="#1a1a1e" rx="4"/>
-              <text x="260" y="100" fill="#333" font-size="40" font-family="monospace">~~~</text>
-              <text x="250" y="140" fill="#2a2a2e" font-size="36" font-family="monospace">～～～</text>
-              <!-- Tongue contour points -->
-              <circle cx="100" cy="150" r="5" fill="#00ff88" opacity="0.85"/>
-              <circle cx="150" cy="132" r="5" fill="#00ff88" opacity="0.85"/>
-              <circle cx="205" cy="118" r="5" fill="#00ff88" opacity="0.85"/>
-              <circle cx="260" cy="108" r="5" fill="#00ff88" opacity="0.85"/>
-              <circle cx="315" cy="102" r="5" fill="#00ff88" opacity="0.85"/>
-              <circle cx="370" cy="100" r="5" fill="#00ff88" opacity="0.85"/>
-              <circle cx="425" cy="103" r="5" fill="#00ff88" opacity="0.85"/>
-              <circle cx="475" cy="112" r="5" fill="#00ff88" opacity="0.85"/>
-              <circle cx="520" cy="128" r="5" fill="#00ff88" opacity="0.85"/>
-              <!-- Point numbers -->
-              <text x="100" y="170" fill="#00ff88" font-size="9" font-family="monospace" text-anchor="middle">1</text>
-              <text x="205" y="170" fill="#00ff88" font-size="9" font-family="monospace" text-anchor="middle">5</text>
-              <text x="315" y="170" fill="#00ff88" font-size="9" font-family="monospace" text-anchor="middle">10</text>
-              <text x="425" y="170" fill="#00ff88" font-size="9" font-family="monospace" text-anchor="middle">15</text>
-              <text x="520" y="170" fill="#00ff88" font-size="9" font-family="monospace" text-anchor="middle">20</text>
-              <!-- Crosshair -->
-              <line x1="310" y1="0" x2="310" y2="200" stroke="rgba(255,255,255,0.06)" stroke-width="0.5"/>
-              <line x1="0" y1="100" x2="600" y2="100" stroke="rgba(255,255,255,0.06)" stroke-width="0.5"/>
-              <!-- Click cursor -->
-              <circle cx="370" cy="100" r="12" fill="none" stroke="#00ff88" stroke-width="1.5" opacity="0.6"/>
-            </svg>
-          </div>
-        </div>
-        <div class="tip">🎯 按 <code>Ctrl+S</code> 保存当前帧后自动跳下一帧。漏标关键点会导致模型在该区域精度极差。</div>
-      </div>
-    </div>
-
-    <!-- Step 5 -->
-    <div class="step">
-      <div class="step-header"><div class="step-num">5</div><h3>检查标注质量</h3></div>
-      <div class="step-body">
-        <p>可视化所有已标注帧，一行行扫描确认无遗漏或错标。</p>
-        <div class="screenshot">
-          <div class="screenshot-title">
-            <div class="screenshot-dot r"></div><div class="screenshot-dot y"></div><div class="screenshot-dot g"></div>
-            <span>output — check_labels</span>
-          </div>
-          <div class="screenshot-body"><span class="prompt">>>> </span>dlc.check_labels(config_path)
-<span class="dim">Checking labels for all videos...</span>
-<span class="dim">  subject_001_task01: 30/30 frames labeled ✓</span>
-<span class="dim">  subject_001_task02: 25/25 frames labeled ✓</span>
-<span class="dim">Plotting labeled frames to: evaluation/labeled_frames.pdf</span>
-<span class="green">✓ All frames are labeled. Review labeled_frames.pdf to verify.</span></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Step 6 -->
-    <div class="step">
-      <div class="step-header"><div class="step-num">6</div><h3>创建训练数据集</h3></div>
-      <div class="step-body">
-        <p>将标注数据转换为训练格式，自动按 95/5 划分训练/测试集。</p>
-        <div class="screenshot">
-          <div class="screenshot-title">
-            <div class="screenshot-dot r"></div><div class="screenshot-dot y"></div><div class="screenshot-dot g"></div>
-            <span>Terminal — create_training_dataset</span>
-          </div>
-          <div class="screenshot-body"><span class="prompt">>>> </span>dlc.create_training_dataset(config_path,
-<span class="prompt">... </span>    augmenter_type=<span class="orange">'imgaug'</span>)
-<span class="dim">Loading labeled data from 2 videos...</span>
-<span class="dim">Total frames: 55 | Keypoints per frame: 20</span>
-<span class="dim">Train/Test split: 52 / 3  (95% / 5%)</span>
-<span class="dim">Using imgaug for data augmentation</span>
-<span class="dim">  Augmentations: rotation(±25°), scale(±15%), contrast, blur</span>
-<span class="dim">Writing training data to: dlc-models/iteration-0/...</span>
-<span class="green">✓ Training dataset created. Ready to train!</span></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Step 7 -->
-    <div class="step">
-      <div class="step-header"><div class="step-num">7</div><h3>训练模型</h3></div>
-      <div class="step-body">
-        <p>开始训练。建议设置 saveiters 以保存中间模型，方便后续挑选最佳 checkpoint。</p>
-        <div class="screenshot">
-          <div class="screenshot-title">
-            <div class="screenshot-dot r"></div><div class="screenshot-dot y"></div><div class="screenshot-dot g"></div>
-            <span>Terminal — train_network</span>
-          </div>
-          <div class="screenshot-body"><span class="prompt">>>> </span>dlc.train_network(config_path,
-<span class="prompt">... </span>    maxiters=<span class="cyan">200000</span>, saveiters=<span class="cyan">20000</span>)
-<span class="dim">Loading network: resnet_50</span>
-<span class="dim">Training on GPU: NVIDIA GeForce RTX 4090</span>
-<span class="dim">┌──────────┬──────────┬──────────┐</span>
-<span class="dim">│ Iteration│ Train Loss│ Test Loss │</span>
-<span class="dim">├──────────┼──────────┼──────────┤</span>
-<span class="dim">│    10000 │   2.7843 │   3.1021 │</span>
-<span class="dim">│    20000 │   2.3512 │   2.6894 │</span>
-<span class="dim">│    30000 │   2.1089 │   2.4012 │</span>
-<span class="dim">│    40000 │   1.9521 │   2.2877 │</span>
-<span class="dim">│   ...    │   ...    │   ...    │</span>
-<span class="dim">│   180000 │   1.3245 │   1.5892 │</span>
-<span class="dim">│   200000 │   1.2987 │   1.5601 │</span>
-<span class="dim">└──────────┴──────────┴──────────┘</span>
-<span class="green">✓ Training complete! Model saved to dlc-models/.../snapshot-200000</span>
-<span class="dim">  Training took: 4h 23m 17s</span></div>
-        </div>
-        <div class="tip">⏱ 200k 迭代在 GPU 上约 4-5 小时。舌头追踪用 ResNet-50 已经足够。</div>
-      </div>
-    </div>
-
-    <!-- Step 8 -->
-    <div class="step">
-      <div class="step-header"><div class="step-num">8</div><h3>评估模型</h3></div>
-      <div class="step-body">
-        <p>查看训练/测试误差曲线和像素误差分布，确认模型未过拟合。</p>
-        <div class="plot-mock">
-          <div class="plot-mock-title">📊 Training & Test Loss</div>
-          <svg viewBox="0 0 520 160" width="520" height="160">
-            <!-- Grid -->
-            <line x1="50" y1="20" x2="50" y2="140" stroke="#e0e0e0" stroke-width="1"/>
-            <line x1="50" y1="140" x2="510" y2="140" stroke="#e0e0e0" stroke-width="1"/>
-            <line x1="50" y1="80" x2="510" y2="80" stroke="#f0f0f0" stroke-width="1" stroke-dasharray="4"/>
-            <!-- Labels -->
-            <text x="30" y="25" fill="#888" font-size="9">4.0</text>
-            <text x="30" y="143" fill="#888" font-size="9">1.0</text>
-            <text x="280" y="155" fill="#888" font-size="9">Iterations →</text>
-            <!-- Train curve -->
-            <polyline points="50,135 100,110 150,92 200,78 250,68 300,58 350,50 400,44 450,39 500,35" fill="none" stroke="#569cd6" stroke-width="2"/>
-            <!-- Test curve -->
-            <polyline points="50,135 100,118 150,102 200,88 250,78 300,68 350,60 400,54 450,48 500,43" fill="none" stroke="#ce9178" stroke-width="2" stroke-dasharray="5,3"/>
-            <!-- Legend -->
-            <text x="380" y="28" fill="#569cd6" font-size="9">Train Loss</text>
-            <text x="380" y="42" fill="#ce9178" font-size="9">Test Loss</text>
-          </svg>
-        </div>
-        <div class="tip">✅ 训练和测试误差应该一起下降。如果测试误差上升而训练误差下降，需增加数据或减少训练迭代。</div>
-      </div>
-    </div>
-
-    <!-- Step 9 -->
-    <div class="step">
-      <div class="step-header"><div class="step-num">9</div><h3>分析新视频</h3></div>
-      <div class="step-body">
-        <p>用训练好的模型追踪新视频中的关键点，输出 CSV 坐标数据。</p>
-        <div class="screenshot">
-          <div class="screenshot-title">
-            <div class="screenshot-dot r"></div><div class="screenshot-dot y"></div><div class="screenshot-dot g"></div>
-            <span>Terminal — analyze_videos</span>
-          </div>
-          <div class="screenshot-body"><span class="prompt">>>> </span>dlc.analyze_videos(config_path,
-<span class="prompt">... </span>    [<span class="orange">'/data/new_subject_task01.mp4'</span>],
-<span class="prompt">... </span>    save_as_csv=<span class="blue">True</span>)
-<span class="dim">Loading snapshot: snapshot-200000 (trained 200k iterations)</span>
-<span class="dim">Analyzing: new_subject_task01.mp4</span>
-<span class="dim">  Duration: 150s | Frames: 9000</span>
-<span class="dim">  Processing frame 1000/9000...  (11%)</span>
-<span class="dim">  Processing frame 2000/9000...  (22%)</span>
-<span class="dim">  ...</span>
-<span class="dim">  Processing frame 9000/9000...  (100%)</span>
-<span class="dim">  ✓ Saved CSV: new_subject_task01DLC_resnet50_..._el.csv</span>
-<span class="dim">  ✓ Saved H5:   new_subject_task01DLC_resnet50_..._el.h5</span>
-<span class="green">✓ Analysis complete! 9000 frames processed in 3m 12s</span></div>
-        </div>
-        <div class="tip">💡 CSV 中每列对应一个关键点的 (x, y, likelihood)，可直接用 pandas 读取分析。</div>
-      </div>
-    </div>
-
-    <!-- Step 10 -->
-    <div class="step">
-      <div class="step-header"><div class="step-num">10</div><h3>可视化追踪结果</h3></div>
-      <div class="step-body">
-        <p>生成带关键点叠加的视频，直观检查追踪质量。</p>
-        <div class="gui-mock">
-          <div class="gui-mock-head">
-            <span>🎬 Labeled Video Output — new_subject_task01_labeled.mp4</span>
-            <span style="font-size:0.7rem;">Frame: 423/9000</span>
-          </div>
-          <div class="gui-mock-body">
-            <svg viewBox="0 0 600 200" style="width:100%;height:200px;">
-              <rect width="600" height="200" fill="#1a1a1e" rx="4"/>
-              <!-- Tongue contour with connected lines -->
-              <polyline points="110,165 155,148 205,130 255,118 305,110 355,106 405,107 455,113 500,125 540,145" fill="none" stroke="#00ff88" stroke-width="1.5" opacity="0.8"/>
-              <!-- Keypoints -->
-              <circle cx="110" cy="165" r="4" fill="#00ff88"/><text x="108" y="178" fill="#0f0" font-size="7" text-anchor="middle">1</text>
-              <circle cx="155" cy="148" r="4" fill="#00ff88"/><text x="153" y="161" fill="#0f0" font-size="7" text-anchor="middle">3</text>
-              <circle cx="205" cy="130" r="4" fill="#00ff88"/>
-              <circle cx="255" cy="118" r="4" fill="#00ff88"/>
-              <circle cx="305" cy="110" r="4" fill="#00ff88"/><text x="303" y="123" fill="#0f0" font-size="7" text-anchor="middle">10</text>
-              <circle cx="355" cy="106" r="4" fill="#00ff88"/>
-              <circle cx="405" cy="107" r="4" fill="#00ff88"/>
-              <circle cx="455" cy="113" r="4" fill="#00ff88"/><text x="453" y="126" fill="#0f0" font-size="7" text-anchor="middle">17</text>
-              <circle cx="500" cy="125" r="4" fill="#00ff88"/>
-              <circle cx="540" cy="145" r="4" fill="#00ff88"/><text x="538" y="158" fill="#0f0" font-size="7" text-anchor="middle">20</text>
-              <!-- Info overlay -->
-              <text x="10" y="15" fill="#fff" font-size="8" opacity="0.5">Likelihood: 0.987</text>
-            </svg>
-          </div>
-        </div>
-        <div class="tip">✅ 检查关键点是否稳定跟随舌面运动，跳变/闪烁说明需要更多训练数据。</div>
-      </div>
+    <div class="two-col">
+      <div class="info info-warn">⚠️ <strong>标注质量 = 模型上限</strong>。漏标或错标的关键点会导致模型在该区域精度极差。</div>
+      <div class="info info-tip">💡 <strong>快捷键</strong>：<kbd>Ctrl+S</kbd> 保存并跳下一帧 · 滚轮缩放 · 右键标注 · 左键拖动</div>
     </div>
   </div>
+</div>
 
-  <!-- ==================== English ==================== -->
-  <div class="content" id="en">
+<!-- Step 5 -->
+<div class="step">
+  <div class="step-head">
+    <div class="step-num">5</div>
+    <h3>检查标注质量</h3>
+    <span class="step-tag tag-both">GUI + CLI</span>
+  </div>
+  <div class="step-body">
+    <p>使用 <code>check_labels</code> 生成所有已标注帧的预览图，逐行检查。</p>
+    <div class="terminal"><span class="g">>>> </span>dlc.check_labels(config)
+<span class="d">所有视频标注齐全 → evaluation/labeled_frames.pdf</span></div>
+    <div class="info info-tip">✅ 检查清单：关键点位置准确 · 无遗漏帧 · 无重复标注 · 所有关键点顺序一致</div>
+  </div>
+</div>
 
-    <div class="step">
-      <div class="step-header"><div class="step-num">1</div><h3>Install DeepLabCut</h3></div>
-      <div class="step-body">
-        <p>Install in a virtual environment. GPU recommended (TensorFlow ~2GB).</p>
-        <div class="screenshot">
-          <div class="screenshot-title">
-            <div class="screenshot-dot r"></div><div class="screenshot-dot y"></div><div class="screenshot-dot g"></div>
-            <span>Terminal — pip install</span>
-          </div>
-          <div class="screenshot-body"><span class="prompt">$ </span><span class="cyan">pip install deeplabcut[tf]</span>
-<span class="dim">Collecting deeplabcut[tf]</span>
-<span class="dim">  Downloading deeplabcut-2.3.10-py3-none-any.whl (3.2 MB)</span>
-<span class="dim">Collecting tensorflow>=2.9.0</span>
-<span class="dim">  Downloading tensorflow-2.15.0-cp310-cp310-linux_x86_64.whl (598 MB)</span>
-<span class="dim">...</span>
-<span class="green">Successfully installed deeplabcut-2.3.10 tensorflow-2.15.0 ...</span></div>
-        </div>
-        <div class="tip">💡 CPU-only: <code>pip install deeplabcut</code></div>
-      </div>
+<!-- Step 6 -->
+<div class="step">
+  <div class="step-head">
+    <div class="step-num">6</div>
+    <h3>创建训练数据集</h3>
+    <span class="step-tag tag-gui">GUI</span>
+  </div>
+  <div class="step-body">
+    <p>点击 <strong>Create Training Dataset</strong> 标签。选择网络架构（推荐 ResNet-50）和增强方式（推荐 imgaug）。</p>
+    <div class="screenshot">
+      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span>🐭 Create Training Dataset — GUI</span></div>
+      <img src="https://www.fabriziomusacchio.com/teaching/teaching_assessing_animal_behavior/images/dlc_07_create_training_dataset.png" alt="Create training dataset GUI" loading="lazy" onerror="this.style.display='none'">
     </div>
+    <div class="terminal"><span class="g">>>> </span>dlc.create_training_dataset(config,
+<span class="g">... </span>    augmenter_type=<span class="o">'imgaug'</span>)
+<span class="d">Network: resnet_50
+Split: 95/5 (train/test)
+Augmentations: rotation ±25°, scale ±15%, contrast, blur
+→ dlc-models/iteration-0/</span></div>
+    <div class="info info-note">🔬 <strong>imgaug 增强器</strong> 通过随机旋转、缩放、对比度调整和模糊来增加训练数据的多样性，有效防止过拟合。</div>
+  </div>
+</div>
 
-    <div class="step">
-      <div class="step-header"><div class="step-num">2</div><h3>Create a New Project</h3></div>
-      <div class="step-body">
-        <p>Specify project name, experimenter, and path to videos. DLC auto-generates the full directory structure.</p>
-        <div class="screenshot">
-          <div class="screenshot-title">
-            <div class="screenshot-dot r"></div><div class="screenshot-dot y"></div><div class="screenshot-dot g"></div>
-            <span>Python — create_new_project</span>
-          </div>
-          <div class="screenshot-body"><span class="prompt">>>> </span><span class="blue">import</span> <span class="cyan">deeplabcut</span> <span class="blue">as</span> <span class="cyan">dlc</span>
-<span class="prompt">>>> </span><span class="yellow">config_path</span> = dlc.create_new_project(
-<span class="prompt">... </span>    <span class="orange">'TongueTracking'</span>, <span class="orange">'ResearcherName'</span>,
-<span class="prompt">... </span>    [<span class="orange">'/data/ultrasound_videos/'</span>]
-<span class="prompt">... </span>)
-<span class="dim">Created project: TongueTracking-ResearcherName-2026-01-01</span>
-<span class="dim">Config file:  /home/user/.../config.yaml</span>
-<span class="green">✓ Project created successfully!</span></div>
-        </div>
-      </div>
+<!-- Step 7 -->
+<div class="step">
+  <div class="step-head">
+    <div class="step-num">7</div>
+    <h3>训练神经网络</h3>
+    <span class="step-tag tag-gui">GUI</span>
+  </div>
+  <div class="step-body">
+    <p>点击 <strong>Train Network</strong> 标签。设置最大迭代次数（推荐 200k-1M），勾选保存中间快照。</p>
+    <div class="screenshot">
+      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span>🐭 Training — Loss Curves (TensorBoard)</span></div>
+      <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/1717779598041-DC8UJA2NXJXG65ZWJH1O/training-terminal.png?format=500w" alt="Training terminal output" loading="lazy" onerror="this.style.display='none'">
     </div>
+    <div class="terminal"><span class="g">>>> </span>dlc.train_network(config, maxiters=<span class="c">200000</span>,
+<span class="g">... </span>    saveiters=<span class="c">20000</span>)
 
-    <div class="step">
-      <div class="step-header"><div class="step-num">3</div><h3>Extract Frames for Labeling</h3></div>
-      <div class="step-body">
-        <p>Auto-extract representative frames using k-means clustering. 20-50 frames per video recommended.</p>
-        <div class="screenshot">
-          <div class="screenshot-title">
-            <div class="screenshot-dot r"></div><div class="screenshot-dot y"></div><div class="screenshot-dot g"></div>
-            <span>Terminal — extract_frames</span>
-          </div>
-          <div class="screenshot-body"><span class="prompt">>>> </span>dlc.extract_frames(config_path,
-<span class="prompt">... </span>    mode=<span class="orange">'automatic'</span>, algo=<span class="orange">'kmeans'</span>,
-<span class="prompt">... </span>    userfeedback=<span class="blue">False</span>, crop=<span class="blue">False</span>)
-<span class="dim">Analyzing video: subject_001_task01.mp4</span>
-<span class="dim">  Extracting 30 frames via k-means clustering...</span>
-<span class="dim">  ✓ Extracted 30 frames</span>
-<span class="dim">Analyzing video: subject_001_task02.mp4</span>
-<span class="dim">  Extracting 25 frames via k-means clustering...</span>
-<span class="dim">  ✓ Extracted 25 frames</span>
-<span class="green">✓ All videos processed. 55 frames ready for labeling.</span></div>
-        </div>
-        <div class="tip">🎯 20-50 frames per video is the sweet spot.</div>
-      </div>
+<span class="d">┌──────────┬──────────┬──────────┐
+│ Iter     │ Train Loss│ Test Loss│
+├──────────┼──────────┼──────────┤
+│   20000  │  2.3512  │  2.6894  │
+│   40000  │  1.9521  │  2.2877  │
+│   ...    │   ...    │   ...    │
+│  200000  │  1.2987  │  1.5601  │
+└──────────┴──────────┴──────────┘
+→ Training: 4h 23m (RTX 4090)</span></div>
+    <div class="info info-warn">⏱ GPU 训练 200k 迭代约 <strong>4-5 小时</strong>（ResNet-50）。每 20k 保存一个快照，方便后续选择最佳模型。</div>
+  </div>
+</div>
+
+<!-- Step 8 -->
+<div class="step">
+  <div class="step-head">
+    <div class="step-num">8</div>
+    <h3>评估模型</h3>
+    <span class="step-tag tag-gui">GUI</span>
+  </div>
+  <div class="step-body">
+    <p>点击 <strong>Evaluate Network</strong> 标签。查看训练/测试误差曲线和像素误差分布。</p>
+    <div class="screenshot">
+      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span>🐭 Evaluation Results</span></div>
+      <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/1717779617667-0RLTM9DVRALN9YIKSHJZ/combined-evaluation-results.png?format=750w" alt="Evaluation results" loading="lazy" onerror="this.style.display='none'">
     </div>
-
-    <div class="step">
-      <div class="step-header"><div class="step-num">4</div><h3>Label Keypoints</h3></div>
-      <div class="step-body">
-        <p>Launch GUI, manually mark keypoints. For tongue tracking: 15-30 points along the tongue surface.</p>
-        <div class="gui-mock">
-          <div class="gui-mock-head">
-            <span>🐭 DeepLabCut — Labeling GUI</span>
-            <span style="font-size:0.7rem;">Frame: 12/30 | Subject_001</span>
-          </div>
-          <div class="gui-mock-body">
-            <svg viewBox="0 0 600 200" style="width:100%;height:200px;">
-              <rect width="600" height="200" fill="#1a1a1e" rx="4"/>
-              <text x="260" y="100" fill="#333" font-size="40" font-family="monospace">~~~</text>
-              <text x="250" y="140" fill="#2a2a2e" font-size="36" font-family="monospace">～～～</text>
-              <circle cx="100" cy="150" r="5" fill="#00ff88" opacity="0.85"/>
-              <circle cx="150" cy="132" r="5" fill="#00ff88" opacity="0.85"/>
-              <circle cx="205" cy="118" r="5" fill="#00ff88" opacity="0.85"/>
-              <circle cx="260" cy="108" r="5" fill="#00ff88" opacity="0.85"/>
-              <circle cx="315" cy="102" r="5" fill="#00ff88" opacity="0.85"/>
-              <circle cx="370" cy="100" r="5" fill="#00ff88" opacity="0.85"/>
-              <circle cx="425" cy="103" r="5" fill="#00ff88" opacity="0.85"/>
-              <circle cx="475" cy="112" r="5" fill="#00ff88" opacity="0.85"/>
-              <circle cx="520" cy="128" r="5" fill="#00ff88" opacity="0.85"/>
-              <text x="100" y="170" fill="#00ff88" font-size="9" font-family="monospace" text-anchor="middle">1</text>
-              <text x="205" y="170" fill="#00ff88" font-size="9" font-family="monospace" text-anchor="middle">5</text>
-              <text x="315" y="170" fill="#00ff88" font-size="9" font-family="monospace" text-anchor="middle">10</text>
-              <text x="425" y="170" fill="#00ff88" font-size="9" font-family="monospace" text-anchor="middle">15</text>
-              <text x="520" y="170" fill="#00ff88" font-size="9" font-family="monospace" text-anchor="middle">20</text>
-              <circle cx="370" cy="100" r="12" fill="none" stroke="#00ff88" stroke-width="1.5" opacity="0.6"/>
-            </svg>
-          </div>
-        </div>
-        <div class="tip">🎯 Press <code>Ctrl+S</code> to save and advance. Missed keypoints cause poor local accuracy.</div>
-      </div>
-    </div>
-
-    <div class="step">
-      <div class="step-header"><div class="step-num">5</div><h3>Check Label Quality</h3></div>
-      <div class="step-body">
-        <p>Visualize all labeled frames to catch missing or misplaced points.</p>
-        <div class="screenshot">
-          <div class="screenshot-title">
-            <div class="screenshot-dot r"></div><div class="screenshot-dot y"></div><div class="screenshot-dot g"></div>
-            <span>output — check_labels</span>
-          </div>
-          <div class="screenshot-body"><span class="prompt">>>> </span>dlc.check_labels(config_path)
-<span class="dim">Checking labels for all videos...</span>
-<span class="dim">  subject_001_task01: 30/30 frames labeled ✓</span>
-<span class="dim">  subject_001_task02: 25/25 frames labeled ✓</span>
-<span class="dim">Plotting labeled frames to: evaluation/labeled_frames.pdf</span>
-<span class="green">✓ Review labeled_frames.pdf to verify.</span></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="step">
-      <div class="step-header"><div class="step-num">6</div><h3>Create Training Dataset</h3></div>
-      <div class="step-body">
-        <p>Convert labels to training format with 95/5 train/test split and data augmentation.</p>
-        <div class="screenshot">
-          <div class="screenshot-title">
-            <div class="screenshot-dot r"></div><div class="screenshot-dot y"></div><div class="screenshot-dot g"></div>
-            <span>Terminal — create_training_dataset</span>
-          </div>
-          <div class="screenshot-body"><span class="prompt">>>> </span>dlc.create_training_dataset(config_path,
-<span class="prompt">... </span>    augmenter_type=<span class="orange">'imgaug'</span>)
-<span class="dim">Total frames: 55 | Keypoints: 20 | Split: 52/3 (95/5)</span>
-<span class="dim">Augmentations: rotation(±25°), scale(±15%), contrast, blur</span>
-<span class="green">✓ Training dataset created. Ready to train!</span></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="step">
-      <div class="step-header"><div class="step-num">7</div><h3>Train the Network</h3></div>
-      <div class="step-body">
-        <p>Start training. Save intermediate snapshots to pick the best checkpoint later.</p>
-        <div class="screenshot">
-          <div class="screenshot-title">
-            <div class="screenshot-dot r"></div><div class="screenshot-dot y"></div><div class="screenshot-dot g"></div>
-            <span>Terminal — train_network</span>
-          </div>
-          <div class="screenshot-body"><span class="prompt">>>> </span>dlc.train_network(config_path,
-<span class="prompt">... </span>    maxiters=<span class="cyan">200000</span>, saveiters=<span class="cyan">20000</span>)
-<span class="dim">Network: resnet_50 | GPU: RTX 4090</span>
-<span class="dim">┌──────────┬──────────┬──────────┐</span>
-<span class="dim">│  Iter    │ Train Loss│ Test Loss │</span>
-<span class="dim">├──────────┼──────────┼──────────┤</span>
-<span class="dim">│    10000 │   2.7843 │   3.1021 │</span>
-<span class="dim">│    20000 │   2.3512 │   2.6894 │</span>
-<span class="dim">│    ...   │   ...    │   ...    │</span>
-<span class="dim">│   200000 │   1.2987 │   1.5601 │</span>
-<span class="dim">└──────────┴──────────┴──────────┘</span>
-<span class="green">✓ Training complete! (4h 23m)</span></div>
-        </div>
-        <div class="tip">⏱ ~4-5 hours on GPU for 200k iterations with ResNet-50.</div>
-      </div>
-    </div>
-
-    <div class="step">
-      <div class="step-header"><div class="step-num">8</div><h3>Evaluate the Model</h3></div>
-      <div class="step-body">
-        <p>Check loss curves. Train & test loss should decrease together.</p>
-        <div class="plot-mock">
-          <div class="plot-mock-title">📊 Training & Test Loss</div>
-          <svg viewBox="0 0 520 160" width="520" height="160">
-            <line x1="50" y1="20" x2="50" y2="140" stroke="#e0e0e0" stroke-width="1"/>
-            <line x1="50" y1="140" x2="510" y2="140" stroke="#e0e0e0" stroke-width="1"/>
-            <line x1="50" y1="80" x2="510" y2="80" stroke="#f0f0f0" stroke-width="1" stroke-dasharray="4"/>
-            <text x="30" y="25" fill="#888" font-size="9">4.0</text>
-            <text x="30" y="143" fill="#888" font-size="9">1.0</text>
-            <text x="280" y="155" fill="#888" font-size="9">Iterations →</text>
-            <polyline points="50,135 100,110 150,92 200,78 250,68 300,58 350,50 400,44 450,39 500,35" fill="none" stroke="#569cd6" stroke-width="2"/>
-            <polyline points="50,135 100,118 150,102 200,88 250,78 300,68 350,60 400,54 450,48 500,43" fill="none" stroke="#ce9178" stroke-width="2" stroke-dasharray="5,3"/>
-            <text x="380" y="28" fill="#569cd6" font-size="9">Train Loss</text>
-            <text x="380" y="42" fill="#ce9178" font-size="9">Test Loss</text>
-          </svg>
-        </div>
-        <div class="tip">✅ If test loss rises while train loss falls → overfitting. Add data or reduce iterations.</div>
-      </div>
-    </div>
-
-    <div class="step">
-      <div class="step-header"><div class="step-num">9</div><h3>Analyze New Videos</h3></div>
-      <div class="step-body">
-        <p>Track keypoints in new videos. Outputs CSV with (x, y, likelihood) per keypoint.</p>
-        <div class="screenshot">
-          <div class="screenshot-title">
-            <div class="screenshot-dot r"></div><div class="screenshot-dot y"></div><div class="screenshot-dot g"></div>
-            <span>Terminal — analyze_videos</span>
-          </div>
-          <div class="screenshot-body"><span class="prompt">>>> </span>dlc.analyze_videos(config_path,
-<span class="prompt">... </span>    [<span class="orange">'/data/new_subject_task01.mp4'</span>],
-<span class="prompt">... </span>    save_as_csv=<span class="blue">True</span>)
-<span class="dim">Analyzing: new_subject_task01.mp4 (9000 frames)</span>
-<span class="dim">  Processing... 100%</span>
-<span class="dim">  ✓ CSV saved: new_subject_task01DLC_resnet50_..._el.csv</span>
-<span class="green">✓ Analysis complete! 9000 frames in 3m 12s</span></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="step">
-      <div class="step-header"><div class="step-num">10</div><h3>Visualize Tracking Results</h3></div>
-      <div class="step-body">
-        <p>Generate labeled videos with keypoint overlays for visual inspection.</p>
-        <div class="gui-mock">
-          <div class="gui-mock-head">
-            <span>🎬 Labeled Video — new_subject_task01_labeled.mp4</span>
-            <span style="font-size:0.7rem;">Frame: 423/9000</span>
-          </div>
-          <div class="gui-mock-body">
-            <svg viewBox="0 0 600 200" style="width:100%;height:200px;">
-              <rect width="600" height="200" fill="#1a1a1e" rx="4"/>
-              <polyline points="110,165 155,148 205,130 255,118 305,110 355,106 405,107 455,113 500,125 540,145" fill="none" stroke="#00ff88" stroke-width="1.5" opacity="0.8"/>
-              <circle cx="110" cy="165" r="4" fill="#00ff88"/><text x="108" y="178" fill="#0f0" font-size="7" text-anchor="middle">1</text>
-              <circle cx="155" cy="148" r="4" fill="#00ff88"/>
-              <circle cx="205" cy="130" r="4" fill="#00ff88"/>
-              <circle cx="255" cy="118" r="4" fill="#00ff88"/>
-              <circle cx="305" cy="110" r="4" fill="#00ff88"/><text x="303" y="123" fill="#0f0" font-size="7" text-anchor="middle">10</text>
-              <circle cx="355" cy="106" r="4" fill="#00ff88"/>
-              <circle cx="405" cy="107" r="4" fill="#00ff88"/>
-              <circle cx="455" cy="113" r="4" fill="#00ff88"/>
-              <circle cx="500" cy="125" r="4" fill="#00ff88"/>
-              <circle cx="540" cy="145" r="4" fill="#00ff88"/><text x="538" y="158" fill="#0f0" font-size="7" text-anchor="middle">20</text>
-              <text x="10" y="15" fill="#fff" font-size="8" opacity="0.5">Likelihood: 0.987</text>
-            </svg>
-          </div>
-        </div>
-        <div class="tip">✅ Check for smooth tracking. Flickering/jumps indicate insufficient training data.</div>
-      </div>
+    <div class="terminal"><span class="g">>>> </span>dlc.evaluate_network(config, plotting=<span class="c">True</span>)
+<span class="d">→ evaluation-results/ 内含误差曲线和像素误差分布图</span></div>
+    <div class="two-col">
+      <div class="info info-tip">✅ <strong>良好指标</strong>：训练和测试误差一起下降，RMSE &lt; 5 像素。</div>
+      <div class="info info-warn">⚠️ <strong>过拟合信号</strong>：测试误差上升而训练误差继续下降 → 增加数据或减少迭代。</div>
     </div>
   </div>
+</div>
 
-  <!-- ==================== 日本語 ==================== -->
-  <div class="content" id="ja">
-
-    <div class="step">
-      <div class="step-header"><div class="step-num">1</div><h3>DeepLabCut をインストール</h3></div>
-      <div class="step-body">
-        <p>仮想環境にインストール。高速トレーニングにはGPU環境（TensorFlow約2GB）を推奨。</p>
-        <div class="screenshot">
-          <div class="screenshot-title">
-            <div class="screenshot-dot r"></div><div class="screenshot-dot y"></div><div class="screenshot-dot g"></div>
-            <span>Terminal — pip install</span>
-          </div>
-          <div class="screenshot-body"><span class="prompt">$ </span><span class="cyan">pip install deeplabcut[tf]</span>
-<span class="dim">Collecting deeplabcut[tf]</span>
-<span class="dim">  Downloading deeplabcut-2.3.10-py3-none-any.whl (3.2 MB)</span>
-<span class="dim">Collecting tensorflow>=2.9.0</span>
-<span class="dim">  Downloading tensorflow-2.15.0-cp310-cp310-linux_x86_64.whl (598 MB)</span>
-<span class="dim">...</span>
-<span class="green">Successfully installed deeplabcut-2.3.10 tensorflow-2.15.0 ...</span></div>
-        </div>
-        <div class="tip">💡 CPUのみの場合: <code>pip install deeplabcut</code></div>
-      </div>
-    </div>
-
-    <div class="step">
-      <div class="step-header"><div class="step-num">2</div><h3>プロジェクトを作成</h3></div>
-      <div class="step-body">
-        <p>プロジェクト名、実験者名、動画のパスを指定。DLCが自動的にディレクトリ構造を生成。</p>
-        <div class="screenshot">
-          <div class="screenshot-title">
-            <div class="screenshot-dot r"></div><div class="screenshot-dot y"></div><div class="screenshot-dot g"></div>
-            <span>Python — create_new_project</span>
-          </div>
-          <div class="screenshot-body"><span class="prompt">>>> </span><span class="blue">import</span> <span class="cyan">deeplabcut</span> <span class="blue">as</span> <span class="cyan">dlc</span>
-<span class="prompt">>>> </span><span class="yellow">config_path</span> = dlc.create_new_project(
-<span class="prompt">... </span>    <span class="orange">'TongueTracking'</span>, <span class="orange">'ResearcherName'</span>,
-<span class="prompt">... </span>    [<span class="orange">'/data/ultrasound_videos/'</span>]
-<span class="prompt">... </span>)
-<span class="dim">Created project: TongueTracking-ResearcherName-2026-01-01</span>
-<span class="dim">Config file:  /home/user/.../config.yaml</span>
-<span class="green">✓ プロジェクト作成完了！</span></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="step">
-      <div class="step-header"><div class="step-num">3</div><h3>フレームを抽出（ラベリング用）</h3></div>
-      <div class="step-body">
-        <p>k-meansクラスタリングで代表的なフレームを自動抽出。1動画あたり20〜50フレーム推奨。</p>
-        <div class="screenshot">
-          <div class="screenshot-title">
-            <div class="screenshot-dot r"></div><div class="screenshot-dot y"></div><div class="screenshot-dot g"></div>
-            <span>Terminal — extract_frames</span>
-          </div>
-          <div class="screenshot-body"><span class="prompt">>>> </span>dlc.extract_frames(config_path,
-<span class="prompt">... </span>    mode=<span class="orange">'automatic'</span>, algo=<span class="orange">'kmeans'</span>,
-<span class="prompt">... </span>    userfeedback=<span class="blue">False</span>, crop=<span class="blue">False</span>)
-<span class="dim">Analyzing: subject_001_task01.mp4</span>
-<span class="dim">  → 30フレーム抽出 (k-means)</span>
-<span class="dim">Analyzing: subject_001_task02.mp4</span>
-<span class="dim">  → 25フレーム抽出 (k-means)</span>
-<span class="green">✓ 全動画処理完了。55フレームがラベリング待ち。</span></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="step">
-      <div class="step-header"><div class="step-num">4</div><h3>キーポイントをラベリング</h3></div>
-      <div class="step-body">
-        <p>GUIを起動し、各フレームのキーポイントを手動マーク。舌の追跡では舌表面に沿って15〜30点。</p>
-        <div class="gui-mock">
-          <div class="gui-mock-head">
-            <span>🐭 DeepLabCut — Labeling GUI</span>
-            <span style="font-size:0.7rem;">Frame: 12/30 | Subject_001</span>
-          </div>
-          <div class="gui-mock-body">
-            <svg viewBox="0 0 600 200" style="width:100%;height:200px;">
-              <rect width="600" height="200" fill="#1a1a1e" rx="4"/>
-              <text x="260" y="100" fill="#333" font-size="40" font-family="monospace">~~~</text>
-              <text x="250" y="140" fill="#2a2a2e" font-size="36" font-family="monospace">～～～</text>
-              <circle cx="100" cy="150" r="5" fill="#00ff88" opacity="0.85"/>
-              <circle cx="150" cy="132" r="5" fill="#00ff88" opacity="0.85"/>
-              <circle cx="205" cy="118" r="5" fill="#00ff88" opacity="0.85"/>
-              <circle cx="260" cy="108" r="5" fill="#00ff88" opacity="0.85"/>
-              <circle cx="315" cy="102" r="5" fill="#00ff88" opacity="0.85"/>
-              <circle cx="370" cy="100" r="5" fill="#00ff88" opacity="0.85"/>
-              <circle cx="425" cy="103" r="5" fill="#00ff88" opacity="0.85"/>
-              <circle cx="475" cy="112" r="5" fill="#00ff88" opacity="0.85"/>
-              <circle cx="520" cy="128" r="5" fill="#00ff88" opacity="0.85"/>
-              <text x="100" y="170" fill="#00ff88" font-size="9" font-family="monospace" text-anchor="middle">1</text>
-              <text x="205" y="170" fill="#00ff88" font-size="9" font-family="monospace" text-anchor="middle">5</text>
-              <text x="315" y="170" fill="#00ff88" font-size="9" font-family="monospace" text-anchor="middle">10</text>
-              <text x="425" y="170" fill="#00ff88" font-size="9" font-family="monospace" text-anchor="middle">15</text>
-              <text x="520" y="170" fill="#00ff88" font-size="9" font-family="monospace" text-anchor="middle">20</text>
-              <circle cx="370" cy="100" r="12" fill="none" stroke="#00ff88" stroke-width="1.5" opacity="0.6"/>
-            </svg>
-          </div>
-        </div>
-        <div class="tip">🎯 <code>Ctrl+S</code> で保存＆次フレームへ。キーポイントの抜けは精度低下の原因に。</div>
-      </div>
-    </div>
-
-    <div class="step">
-      <div class="step-header"><div class="step-num">5</div><h3>ラベル品質を確認</h3></div>
-      <div class="step-body">
-        <p>ラベリング済みフレームを可視化し、漏れや誤りをチェック。</p>
-        <div class="screenshot">
-          <div class="screenshot-title">
-            <div class="screenshot-dot r"></div><div class="screenshot-dot y"></div><div class="screenshot-dot g"></div>
-            <span>output — check_labels</span>
-          </div>
-          <div class="screenshot-body"><span class="prompt">>>> </span>dlc.check_labels(config_path)
-<span class="dim">ラベル確認中...</span>
-<span class="dim">  subject_001_task01: 30/30 ラベル済 ✓</span>
-<span class="dim">  subject_001_task02: 25/25 ラベル済 ✓</span>
-<span class="dim">labeled_frames.pdf を生成しました</span>
-<span class="green">✓ labeled_frames.pdf を確認してください。</span></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="step">
-      <div class="step-header"><div class="step-num">6</div><h3>訓練データセットを作成</h3></div>
-      <div class="step-body">
-        <p>ラベルデータを訓練フォーマットに変換。95/5で訓練/テスト分割＋データ拡張。</p>
-        <div class="screenshot">
-          <div class="screenshot-title">
-            <div class="screenshot-dot r"></div><div class="screenshot-dot y"></div><div class="screenshot-dot g"></div>
-            <span>Terminal — create_training_dataset</span>
-          </div>
-          <div class="screenshot-body"><span class="prompt">>>> </span>dlc.create_training_dataset(config_path,
-<span class="prompt">... </span>    augmenter_type=<span class="orange">'imgaug'</span>)
-<span class="dim">総フレーム: 55 | キーポイント: 20 | 分割: 52/3</span>
-<span class="dim">拡張: rotation(±25°), scale(±15%), contrast, blur</span>
-<span class="green">✓ 訓練データセット作成完了！</span></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="step">
-      <div class="step-header"><div class="step-num">7</div><h3>モデルを訓練</h3></div>
-      <div class="step-body">
-        <p>訓練開始。中間スナップショットを保存し、後で最適なチェックポイントを選択。</p>
-        <div class="screenshot">
-          <div class="screenshot-title">
-            <div class="screenshot-dot r"></div><div class="screenshot-dot y"></div><div class="screenshot-dot g"></div>
-            <span>Terminal — train_network</span>
-          </div>
-          <div class="screenshot-body"><span class="prompt">>>> </span>dlc.train_network(config_path,
-<span class="prompt">... </span>    maxiters=<span class="cyan">200000</span>, saveiters=<span class="cyan">20000</span>)
-<span class="dim">Network: resnet_50 | GPU: RTX 4090</span>
-<span class="dim">┌──────────┬──────────┬──────────┐</span>
-<span class="dim">│ 反復回数  │ 訓練誤差  │ テスト誤差│</span>
-<span class="dim">├──────────┼──────────┼──────────┤</span>
-<span class="dim">│    10000 │   2.7843 │   3.1021 │</span>
-<span class="dim">│    20000 │   2.3512 │   2.6894 │</span>
-<span class="dim">│    ...   │   ...    │   ...    │</span>
-<span class="dim">│   200000 │   1.2987 │   1.5601 │</span>
-<span class="dim">└──────────┴──────────┴──────────┘</span>
-<span class="green">✓ 訓練完了！(4時間23分)</span></div>
-        </div>
-        <div class="tip">⏱ GPUで約4〜5時間（200k反復、ResNet-50）。</div>
-      </div>
-    </div>
-
-    <div class="step">
-      <div class="step-header"><div class="step-num">8</div><h3>モデルを評価</h3></div>
-      <div class="step-body">
-        <p>訓練誤差とテスト誤差の曲線を確認。両方が共に減少していることを確認。</p>
-        <div class="plot-mock">
-          <div class="plot-mock-title">📊 訓練誤差 & テスト誤差</div>
-          <svg viewBox="0 0 520 160" width="520" height="160">
-            <line x1="50" y1="20" x2="50" y2="140" stroke="#e0e0e0" stroke-width="1"/>
-            <line x1="50" y1="140" x2="510" y2="140" stroke="#e0e0e0" stroke-width="1"/>
-            <line x1="50" y1="80" x2="510" y2="80" stroke="#f0f0f0" stroke-width="1" stroke-dasharray="4"/>
-            <text x="30" y="25" fill="#888" font-size="9">4.0</text>
-            <text x="30" y="143" fill="#888" font-size="9">1.0</text>
-            <text x="280" y="155" fill="#888" font-size="9">反復回数 →</text>
-            <polyline points="50,135 100,110 150,92 200,78 250,68 300,58 350,50 400,44 450,39 500,35" fill="none" stroke="#569cd6" stroke-width="2"/>
-            <polyline points="50,135 100,118 150,102 200,88 250,78 300,68 350,60 400,54 450,48 500,43" fill="none" stroke="#ce9178" stroke-width="2" stroke-dasharray="5,3"/>
-            <text x="380" y="28" fill="#569cd6" font-size="9">訓練誤差</text>
-            <text x="380" y="42" fill="#ce9178" font-size="9">テスト誤差</text>
-          </svg>
-        </div>
-        <div class="tip">✅ テスト誤差が上昇し訓練誤差が減少 → 過学習。データ追加または反復回数削減を。</div>
-      </div>
-    </div>
-
-    <div class="step">
-      <div class="step-header"><div class="step-num">9</div><h3>新しい動画を分析</h3></div>
-      <div class="step-body">
-        <p>訓練済みモデルで新規動画のキーポイントを追跡。CSVに (x, y, likelihood) を出力。</p>
-        <div class="screenshot">
-          <div class="screenshot-title">
-            <div class="screenshot-dot r"></div><div class="screenshot-dot y"></div><div class="screenshot-dot g"></div>
-            <span>Terminal — analyze_videos</span>
-          </div>
-          <div class="screenshot-body"><span class="prompt">>>> </span>dlc.analyze_videos(config_path,
-<span class="prompt">... </span>    [<span class="orange">'/data/new_subject_task01.mp4'</span>],
-<span class="prompt">... </span>    save_as_csv=<span class="blue">True</span>)
-<span class="dim">分析中: new_subject_task01.mp4 (9000フレーム)</span>
-<span class="dim">  処理中... 100%</span>
-<span class="dim">  ✓ CSV出力: new_subject_task01DLC_resnet50_..._el.csv</span>
-<span class="green">✓ 分析完了！9000フレーム / 3分12秒</span></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="step">
-      <div class="step-header"><div class="step-num">10</div><h3>追跡結果を可視化</h3></div>
-      <div class="step-body">
-        <p>キーポイントを重畳した動画を生成し、追跡品質を目視確認。</p>
-        <div class="gui-mock">
-          <div class="gui-mock-head">
-            <span>🎬 ラベル付き動画 — new_subject_task01_labeled.mp4</span>
-            <span style="font-size:0.7rem;">Frame: 423/9000</span>
-          </div>
-          <div class="gui-mock-body">
-            <svg viewBox="0 0 600 200" style="width:100%;height:200px;">
-              <rect width="600" height="200" fill="#1a1a1e" rx="4"/>
-              <polyline points="110,165 155,148 205,130 255,118 305,110 355,106 405,107 455,113 500,125 540,145" fill="none" stroke="#00ff88" stroke-width="1.5" opacity="0.8"/>
-              <circle cx="110" cy="165" r="4" fill="#00ff88"/><text x="108" y="178" fill="#0f0" font-size="7" text-anchor="middle">1</text>
-              <circle cx="155" cy="148" r="4" fill="#00ff88"/>
-              <circle cx="205" cy="130" r="4" fill="#00ff88"/>
-              <circle cx="255" cy="118" r="4" fill="#00ff88"/>
-              <circle cx="305" cy="110" r="4" fill="#00ff88"/><text x="303" y="123" fill="#0f0" font-size="7" text-anchor="middle">10</text>
-              <circle cx="355" cy="106" r="4" fill="#00ff88"/>
-              <circle cx="405" cy="107" r="4" fill="#00ff88"/>
-              <circle cx="455" cy="113" r="4" fill="#00ff88"/>
-              <circle cx="500" cy="125" r="4" fill="#00ff88"/>
-              <circle cx="540" cy="145" r="4" fill="#00ff88"/><text x="538" y="158" fill="#0f0" font-size="7" text-anchor="middle">20</text>
-              <text x="10" y="15" fill="#fff" font-size="8" opacity="0.5">Likelihood: 0.987</text>
-            </svg>
-          </div>
-        </div>
-        <div class="tip">✅ キーポイントが滑らかに追跡できているか確認。飛びや揺れが多い場合は訓練データ不足。</div>
-      </div>
-    </div>
+<!-- Step 9 -->
+<div class="step">
+  <div class="step-head">
+    <div class="step-num">9</div>
+    <h3>分析新视频</h3>
+    <span class="step-tag tag-gui">GUI</span>
   </div>
+  <div class="step-body">
+    <p>点击 <strong>Analyze Videos</strong> 标签。选择训练好的快照，批量处理新视频。输出 CSV 和 H5 格式的关键点坐标。</p>
+    <div class="terminal"><span class="g">>>> </span>dlc.analyze_videos(config,
+<span class="g">... </span>    [<span class="o">'/data/new_video.mp4'</span>],
+<span class="g">... </span>    save_as_csv=<span class="c">True</span>)
 
-  <div class="footer">
-    DeepLabCut Training Guide · Mathis et al. (2018) <i>Nature Neuroscience</i> · Made for Ultrasound Tongue Tracking
+<span class="d">Processing: new_video.mp4 (9000 frames)
+  → new_videoDLC_resnet50_..._el.csv
+  → new_videoDLC_resnet50_..._el.h5
+Done! 3m 12s</span></div>
+    <div class="info info-tip">💡 CSV 列格式：<code>scorer, bodypart, x, y, likelihood</code>。直接用 <code>pandas.read_csv()</code> 读取分析。likelihood 低于 0.6 的点建议过滤。</div>
   </div>
+</div>
+
+<!-- Step 10 -->
+<div class="step">
+  <div class="step-head">
+    <div class="step-num">10</div>
+    <h3>可视化 & 精炼</h3>
+    <span class="step-tag tag-gui">GUI</span>
+  </div>
+  <div class="step-body">
+    <p>点击 <strong>Create Videos</strong> 标签，生成带关键点叠加的输出视频。提取离群帧，重新标注后迭代训练。</p>
+    <div class="terminal"><span class="d"># 生成标注视频</span>
+<span class="g">>>> </span>dlc.create_labeled_video(config,
+<span class="g">... </span>    [<span class="o">'/data/new_video.mp4'</span>])
+
+<span class="d"># 提取离群帧（低置信度帧）→ 修正后迭代训练</span>
+<span class="g">>>> </span>dlc.extract_outlier_frames(config,
+<span class="g">... </span>    [<span class="o">'/data/new_video.mp4'</span>])
+
+<span class="d"># 合并修正后的数据 → 重新训练 → 模型精度提升！</span>
+<span class="g">>>> </span>dlc.merge_datasets(config)
+<span class="g">>>> </span>dlc.create_training_dataset(config)</div>
+    <div class="info info-tip">🔄 <strong>迭代精炼</strong>：分析 → 提取离群帧 → 修正标注 → 合并数据集 → 重新训练。通常 2-3 轮迭代后可达到最优精度。</div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<!-- ==================== English ==================== -->
+<div class="content" id="en">
+<div class="main">
+
+<div class="step">
+  <div class="step-head"><div class="step-num">1</div><h3>Install DeepLabCut</h3><span class="step-tag tag-cli">CLI</span></div>
+  <div class="step-body">
+    <p>Install in a virtual environment. Python 3.10 + TensorFlow 2.12 recommended.</p>
+    <div class="terminal"><span class="d"># Create conda environment</span>
+<span class="g">$</span> conda create -n dlc python=3.10 -y
+<span class="g">$</span> conda activate dlc
+
+<span class="d"># Install DeepLabCut (TensorFlow engine)</span>
+<span class="g">$</span> pip install "deeplabcut[tf]"
+
+<span class="d"># Verify</span>
+<span class="g">$</span> python -c "import deeplabcut; print(deeplabcut.__version__)"
+<span class="c">2.3.11</span></div>
+    <div class="info info-note">💡 <strong>PyTorch engine</strong> (DLC 3.0): <code>pip install "deeplabcut[torch]"</code></div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="step-num">2</div><h3>Create a New Project</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body">
+    <p>Launch the <strong>Project Manager GUI</strong>. Specify project name, experimenter, and video paths.</p>
+    <div class="screenshot">
+      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span>🐭 DeepLabCut Project Manager — GUI</span></div>
+      <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/07ae2633-dc3e-4b6d-beec-27c08d9f8531/ezgif.com-gif-maker+(4).gif?format=2500w" alt="DLC Project Manager GUI" loading="lazy" onerror="this.style.display='none'">
+    </div>
+    <div class="terminal"><span class="g">>>> </span><span class="c">import</span> deeplabcut <span class="c">as</span> dlc
+<span class="g">>>> </span>config = dlc.create_new_project(
+<span class="g">... </span>    <span class="o">'ProjectName'</span>, <span class="o">'Experimenter'</span>,
+<span class="g">... </span>    [<span class="o">'/data/videos/'</span>])</div>
+    <div class="info info-tip">✅ The Project Manager provides an all-in-one interface: <strong>create → extract → label → train → analyze</strong>.</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="step-num">3</div><h3>Extract Frames</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body">
+    <p>Extract representative frames using <strong>k-means clustering</strong>. 20-50 frames per video recommended.</p>
+    <div class="terminal"><span class="g">>>> </span>dlc.extract_frames(config, mode=<span class="o">'automatic'</span>,
+<span class="g">... </span>    algo=<span class="o">'kmeans'</span>, crop=<span class="c">False</span>)</div>
+    <div class="info info-tip">🎯 k-means selects frames that cover all postural variations. Uniform mode is also available.</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="step-num">4</div><h3>Label Keypoints</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body">
+    <p>Click <strong>Label Frames</strong> to launch the <strong>napari labeling interface</strong>. Right-click to place points. <kbd>Ctrl+S</kbd> saves and advances.</p>
+    <div class="screenshot">
+      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span>🐭 napari-DLC Labeling GUI</span></div>
+      <img src="https://www.fabriziomusacchio.com/teaching/teaching_assessing_animal_behavior/images/dlc_06_label_frames_with_napari.png" alt="napari labeling GUI" loading="lazy" onerror="this.style.display='none'">
+    </div>
+    <div class="info info-warn">⚠️ <strong>Label quality = model ceiling</strong>. Missing keypoints cause poor local accuracy.</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="step-num">5</div><h3>Check Labels</h3><span class="step-tag tag-both">GUI + CLI</span></div>
+  <div class="step-body">
+    <p>Use <code>check_labels</code> to generate a PDF of all labeled frames for visual inspection.</p>
+    <div class="terminal"><span class="g">>>> </span>dlc.check_labels(config)</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="step-num">6</div><h3>Create Training Dataset</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body">
+    <p>Click <strong>Create Training Dataset</strong>. Select network (ResNet-50 recommended) and augmenter (imgaug).</p>
+    <div class="screenshot">
+      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span>🐭 Create Training Dataset — GUI</span></div>
+      <img src="https://www.fabriziomusacchio.com/teaching/teaching_assessing_animal_behavior/images/dlc_07_create_training_dataset.png" alt="Create training dataset GUI" loading="lazy" onerror="this.style.display='none'">
+    </div>
+    <div class="terminal"><span class="g">>>> </span>dlc.create_training_dataset(config, augmenter_type=<span class="o">'imgaug'</span>)</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="step-num">7</div><h3>Train the Network</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body">
+    <p>Click <strong>Train Network</strong>. Set iterations (200k-1M) and save intermediate snapshots.</p>
+    <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/1717779598041-DC8UJA2NXJXG65ZWJH1O/training-terminal.png?format=500w" alt="Training" style="max-width:100%;border-radius:8px;margin:12px 0;" loading="lazy">
+    <div class="terminal"><span class="g">>>> </span>dlc.train_network(config, maxiters=<span class="c">200000</span>, saveiters=<span class="c">20000</span>)</div>
+    <div class="info info-warn">⏱ ~4-5 hours on GPU (200k iterations, ResNet-50).</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="step-num">8</div><h3>Evaluate the Model</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body">
+    <p>Click <strong>Evaluate Network</strong>. Check loss curves and pixel error distribution.</p>
+    <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/1717779617667-0RLTM9DVRALN9YIKSHJZ/combined-evaluation-results.png?format=750w" alt="Evaluation" style="max-width:100%;border-radius:8px;margin:12px 0;" loading="lazy">
+    <div class="terminal"><span class="g">>>> </span>dlc.evaluate_network(config, plotting=<span class="c">True</span>)</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="step-num">9</div><h3>Analyze New Videos</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body">
+    <p>Click <strong>Analyze Videos</strong>. Select snapshot, batch process. Outputs CSV with (x, y, likelihood).</p>
+    <div class="terminal"><span class="g">>>> </span>dlc.analyze_videos(config,
+<span class="g">... </span>    [<span class="o">'/data/new_video.mp4'</span>], save_as_csv=<span class="c">True</span>)</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="step-num">10</div><h3>Visualize & Refine</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body">
+    <p>Create labeled videos. Extract outlier frames → fix labels → merge → retrain for better accuracy.</p>
+    <div class="terminal"><span class="g">>>> </span>dlc.create_labeled_video(config, [<span class="o">'/data/new_video.mp4'</span>])
+<span class="g">>>> </span>dlc.extract_outlier_frames(config, [<span class="o">'/data/new_video.mp4'</span>])
+<span class="g">>>> </span>dlc.merge_datasets(config)  <span class="d"># then retrain!</span></div>
+    <div class="info info-tip">🔄 <strong>Iterative refinement</strong>: analyze → outliers → fix → merge → retrain. 2-3 rounds usually optimal.</div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<!-- ==================== 日本語 ==================== -->
+<div class="content" id="ja">
+<div class="main">
+
+<div class="step">
+  <div class="step-head"><div class="step-num">1</div><h3>DeepLabCutをインストール</h3><span class="step-tag tag-cli">CLI</span></div>
+  <div class="step-body">
+    <p>仮想環境にインストール。Python 3.10 + TensorFlow 2.12を推奨。</p>
+    <div class="terminal"><span class="d"># conda環境を作成</span>
+<span class="g">$</span> conda create -n dlc python=3.10 -y
+<span class="g">$</span> conda activate dlc
+
+<span class="d"># DeepLabCutをインストール（TensorFlowエンジン）</span>
+<span class="g">$</span> pip install "deeplabcut[tf]"
+
+<span class="d"># 検証</span>
+<span class="g">$</span> python -c "import deeplabcut; print(deeplabcut.__version__)"
+<span class="c">2.3.11</span></div>
+    <div class="info info-note">💡 <strong>PyTorchエンジン</strong>（DLC 3.0）: <code>pip install "deeplabcut[torch]"</code></div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="step-num">2</div><h3>プロジェクトを作成</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body">
+    <p><strong>Project Manager GUI</strong>を起動。プロジェクト名、実験者名、動画パスを指定。</p>
+    <div class="screenshot">
+      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span>🐭 DeepLabCut Project Manager — GUI</span></div>
+      <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/07ae2633-dc3e-4b6d-beec-27c08d9f8531/ezgif.com-gif-maker+(4).gif?format=2500w" alt="DLC Project Manager GUI" loading="lazy" onerror="this.style.display='none'">
+    </div>
+    <div class="terminal"><span class="g">>>> </span><span class="c">import</span> deeplabcut <span class="c">as</span> dlc
+<span class="g">>>> </span>config = dlc.create_new_project(
+<span class="g">... </span>    <span class="o">'ProjectName'</span>, <span class="o">'Experimenter'</span>,
+<span class="g">... </span>    [<span class="o">'/data/videos/'</span>])</div>
+    <div class="info info-tip">✅ Project Managerは <strong>作成→抽出→ラベリング→訓練→分析</strong> の全工程を1つのウィンドウで管理。</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="step-num">3</div><h3>フレームを抽出</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body">
+    <p><strong>k-meansクラスタリング</strong>で代表的なフレームを自動抽出。1動画あたり20〜50フレーム推奨。</p>
+    <div class="terminal"><span class="g">>>> </span>dlc.extract_frames(config, mode=<span class="o">'automatic'</span>,
+<span class="g">... </span>    algo=<span class="o">'kmeans'</span>, crop=<span class="c">False</span>)</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="step-num">4</div><h3>キーポイントをラベリング</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body">
+    <p><strong>Label Frames</strong>タブをクリックし、<strong>napariラベリングGUI</strong>を起動。右クリックで点を配置。<kbd>Ctrl+S</kbd>で保存＆次フレーム。</p>
+    <div class="screenshot">
+      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span>🐭 napari-DLC Labeling GUI</span></div>
+      <img src="https://www.fabriziomusacchio.com/teaching/teaching_assessing_animal_behavior/images/dlc_06_label_frames_with_napari.png" alt="napari labeling GUI" loading="lazy" onerror="this.style.display='none'">
+    </div>
+    <div class="info info-warn">⚠️ <strong>ラベルの質＝モデルの上限</strong>。キーポイントの抜けは精度低下の原因に。</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="step-num">5</div><h3>ラベルを確認</h3><span class="step-tag tag-both">GUI + CLI</span></div>
+  <div class="step-body">
+    <p><code>check_labels</code>で全ラベリング済みフレームのPDFを生成し、目視確認。</p>
+    <div class="terminal"><span class="g">>>> </span>dlc.check_labels(config)</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="step-num">6</div><h3>訓練データセットを作成</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body">
+    <p><strong>Create Training Dataset</strong>タブ。ネットワーク（ResNet-50推奨）と拡張方式（imgaug）を選択。</p>
+    <div class="screenshot">
+      <div class="ss-bar"><div class="ss-dot r"></div><div class="ss-dot y"></div><div class="ss-dot g"></div><span>🐭 Create Training Dataset — GUI</span></div>
+      <img src="https://www.fabriziomusacchio.com/teaching/teaching_assessing_animal_behavior/images/dlc_07_create_training_dataset.png" alt="Create training dataset GUI" loading="lazy" onerror="this.style.display='none'">
+    </div>
+    <div class="terminal"><span class="g">>>> </span>dlc.create_training_dataset(config, augmenter_type=<span class="o">'imgaug'</span>)</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="step-num">7</div><h3>ネットワークを訓練</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body">
+    <p><strong>Train Network</strong>タブ。反復回数（200k〜1M）を設定。中間スナップショット保存を推奨。</p>
+    <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/1717779598041-DC8UJA2NXJXG65ZWJH1O/training-terminal.png?format=500w" alt="Training" style="max-width:100%;border-radius:8px;margin:12px 0;" loading="lazy">
+    <div class="terminal"><span class="g">>>> </span>dlc.train_network(config, maxiters=<span class="c">200000</span>, saveiters=<span class="c">20000</span>)</div>
+    <div class="info info-warn">⏱ GPUで約4〜5時間（200k反復、ResNet-50）。</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="step-num">8</div><h3>モデルを評価</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body">
+    <p><strong>Evaluate Network</strong>タブ。誤差曲線とピクセル誤差分布を確認。</p>
+    <img src="https://images.squarespace-cdn.com/content/v1/57f6d51c9f74566f55ecf271/1717779617667-0RLTM9DVRALN9YIKSHJZ/combined-evaluation-results.png?format=750w" alt="Evaluation" style="max-width:100%;border-radius:8px;margin:12px 0;" loading="lazy">
+    <div class="terminal"><span class="g">>>> </span>dlc.evaluate_network(config, plotting=<span class="c">True</span>)</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="step-num">9</div><h3>新しい動画を分析</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body">
+    <p><strong>Analyze Videos</strong>タブ。スナップショットを選択し、バッチ処理。CSVに(x, y, likelihood)を出力。</p>
+    <div class="terminal"><span class="g">>>> </span>dlc.analyze_videos(config,
+<span class="g">... </span>    [<span class="o">'/data/new_video.mp4'</span>], save_as_csv=<span class="c">True</span>)</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="step-num">10</div><h3>可視化と精錬</h3><span class="step-tag tag-gui">GUI</span></div>
+  <div class="step-body">
+    <p>ラベル付き動画を生成。外れ値フレームを抽出→修正→マージ→再訓練で精度向上。</p>
+    <div class="terminal"><span class="g">>>> </span>dlc.create_labeled_video(config, [<span class="o">'/data/new_video.mp4'</span>])
+<span class="g">>>> </span>dlc.extract_outlier_frames(config, [<span class="o">'/data/new_video.mp4'</span>])
+<span class="g">>>> </span>dlc.merge_datasets(config)  <span class="d"># そして再訓練！</span></div>
+    <div class="info info-tip">🔄 <strong>反復精錬</strong>：分析→外れ値→修正→マージ→再訓練。通常2〜3ラウンドで最適。</div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<div class="footer">
+  <p>Based on <a href="https://github.com/DeepLabCut/DeepLabCut">DeepLabCut 2.3.11</a> official documentation · Mathis et al. (2018) <i>Nature Neuroscience</i></p>
+  <p style="margin-top:4px;">Screenshots from DeepLabCut official docs, Fabrizio Musacchio's tutorial, and DeepWiki</p>
 </div>
 
 <script>
@@ -949,5 +642,6 @@ function switchLang(lang) {
   event.target.classList.add('active');
 }
 </script>
+
 </body>
 </html>
